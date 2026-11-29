@@ -16,14 +16,14 @@
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
-	#include "Drivers/tipos.h"
+	#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h>
+#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04-IRQ.h>
+#include "Drivers/tipos.h"
 	#include "Modulos/includeModulos.h"
 	#include "Drivers/Systick/systick.h"
 	#include "Drivers/LPC845.h"
 	#include "Drivers/C-Timer/c_timer.h"
-	#include "Sensores/Ultrasonido-HC_SR04/HC_SR04.h"
-	#include "Sensores/Ultrasonido-HC_SR04/HC_SR04-IRQ.h"
-
+	
 
     /* ###########################################
      * ### MACROS & TIPOS DE DATOS GLOBALES ###

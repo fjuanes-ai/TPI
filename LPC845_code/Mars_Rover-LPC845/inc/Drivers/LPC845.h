@@ -992,6 +992,60 @@ typedef struct {
 
 
 /* ----------------------------------------------------------------------------
+   -- SCTimer --
+   ---------------------------------------------------------------------------- */
+struct SCT_Type {
+	__IO uint32_t CONFIG;       // 0x000
+	__IO uint32_t CTRL;         // 0x004
+	__IO uint32_t LIMIT;        // 0x008
+	__IO uint32_t HALT;         // 0x00C
+	__IO uint32_t STOP;         // 0x010
+	__IO uint32_t START;        // 0x014
+
+    uint32_t RESERVED_0[10];        // 0x018 - 0x03C
+
+    __IO uint32_t COUNT;        // 0x040
+    __IO uint32_t STATE;        // 0x044
+    __I  uint32_t INPUT;        // 0x048
+    __IO uint32_t REGMODE;      // 0x04C
+    __IO uint32_t OUTPUT;       // 0x050
+    __IO uint32_t OUTPUTDIRCTRL;// 0x054
+    __IO uint32_t RES;          // 0x058
+    __IO uint32_t DMAREQ0;      // 0x05C
+    __IO uint32_t DMAREQ1;      // 0x060
+
+    uint32_t RESERVED_1[35];        // 0x064 - 0x0EC
+
+    __IO uint32_t EVEN;         // 0x0F0
+    __IO uint32_t EVFLAG;       // 0x0F4
+    __IO uint32_t CONEN;        // 0x0F8
+    __IO uint32_t CONFLAG;      // 0x0FC
+
+    __IO uint32_t MATCH[8];     // 0x100
+    uint32_t RESERVED_2[56];        // 0x120 - 0x1FC
+
+    __IO uint32_t MATCHREL[8];  // 0x200
+    uint32_t RESERVED_3[56];        // 0x220 - 0x2FC
+
+    struct {
+    	__IO uint32_t STATE;
+    	__IO uint32_t CTRL;
+    } EV[8];                        // 0x300
+
+    uint32_t RESERVED_4[112];       // 0x340 - 0x4FC
+
+    struct {
+    	__IO uint32_t SET;
+    	__IO uint32_t CLR;
+    } OUT[10];                      // 0x500
+};
+
+// Definición de la macro casteada a la dirección base
+#define LPC_SCT ((SCT_Type *) 0x50004000U)
+
+
+
+/* ----------------------------------------------------------------------------
    -- Systick --
    ---------------------------------------------------------------------------- */
 
@@ -2061,5 +2115,38 @@ typedef struct {
 #define DAC1_BASE                                (0x40018000u)
 /** Peripheral DAC1 base pointer */
 #define DAC1                                     ((DAC_Type *)DAC1_BASE)
+
+
+
+
+// ### I2C ###
+typedef struct {
+	__IO uint32_t CFG;
+	__IO uint32_t STAT;
+	__IO uint32_t INTENSET;
+	__O  uint32_t INTENCLR;
+	__IO uint32_t TIMEOUT;
+	__IO uint32_t CLKDIV;
+	__I  uint32_t INTSTAT;
+	__IO uint32_t MSTCTL;
+	__IO uint32_t MSTTIME;
+	__IO uint32_t MSTDAT;
+	__I  uint8_t  __RESERVED1[20];
+	__IO uint32_t SLVCTL;
+	__IO uint32_t SLVDAT;
+	__IO uint32_t SLVADR[4];
+	__IO uint32_t SLVQUAL0;
+	__I  uint8_t  __RESERVED2[40];
+	__IO uint32_t MONRXDAT;
+} I2C_Type;
+
+#define  I2C0_BASE 								(0x40050000ul)
+#define  I2C0									((I2C_Type *) I2C0_BASE)
+#define  I2C1_BASE 								(0x40054000ul)
+#define  I2C1									((I2C_Type *) I2C1_BASE)
+#define  I2C2_BASE 								(0x40030000ul)
+#define  I2C2									((I2C_Type *) I2C2_BASE)
+#define  I2C3_BASE 								(0x40054000ul)
+#define  I2C3									((I2C_Type *) I2C3_BASE)
 
 #endif /* LPC845_H_ */
