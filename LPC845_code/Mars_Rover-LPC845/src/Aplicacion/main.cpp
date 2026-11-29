@@ -13,7 +13,6 @@
 //
 #include "Aplicacion/inicializar.h"
 
-//Intext pulsadorInterExt;
 
 int main( void ) {
 

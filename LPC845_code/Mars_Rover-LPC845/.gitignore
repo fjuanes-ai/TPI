@@ -3,3 +3,5 @@
 ./**/Release/**
 ./**/LPC845_code/.mcuxpressoide_packages_support/**
 ./**/.settings/**
+/Debug/
+/.settings/
