@@ -33,19 +33,6 @@ typedef enum Estados_SerialRx_e {
 
 
 /* ###########################################
- * ### VARIABLES GLOBALES PÚBLICAS ###
- * ########################################### */
-
-// ### Máquinas de Estados ###
-// ## Serial Tx ##
-void (*MdE_SerialTx[MDE_SERIALTX_ESTADOS])();
-Estados_SerialTx_t estado_SerialTx;
-
-void (*MdE_SerialRx[MDE_SERIALRX_ESTADOS])();
-Estados_SerialRx_t estado_SerialRx;
-
-
-/* ###########################################
  * ### VARIABLES GLOBALES PRIVADAS ###
  * ########################################### */
 //
@@ -54,14 +41,31 @@ Estados_SerialRx_t estado_SerialRx;
 /* ###########################################
  * ### PROTOTIPOS DE FUNCIONES PRIVADAS ###
  * ########################################### */
-/*  
 #if defined (__cplusplus)
 	extern "C" {
-    	void Funcion_ASYNC();
+    	void Esperando_Delay();
+    	void Esperando_Inicio_de_Trama();
+    	void Esperando_Fin_de_Trama();
     }
 #endif
-*/
-//
+
+/* ###########################################
+ * ### VARIABLES GLOBALES PÚBLICAS ###
+ * ########################################### */
+
+// ### Máquinas de Estados ###
+// ## Serial Tx ##
+void (*MdE_SerialTx[MDE_SERIALTX_ESTADOS])() = {
+		Esperando_Delay
+};
+Estados_SerialTx_t estado_SerialTx = Estados_SerialTx_t::ESPERANDO_DELAY;
+
+void (*MdE_SerialRx[MDE_SERIALRX_ESTADOS])() = {
+		Esperando_Inicio_de_Trama,
+		Esperando_Fin_de_Trama
+};
+Estados_SerialRx_t estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
+
 
 
 // ====================================================================================
@@ -73,13 +77,63 @@ Estados_SerialRx_t estado_SerialRx;
  * ########################################### */
 
 /*********************************************
- * NombreFuncion
+ * Reset_MdE_SerialTx
  *********************************************
  * @brief:	resumen de la funcionalidad.
  *
- * @return:	valores de retorno.
+ * @return:	void
  */
-// void NombreFuncion() {...}
+void Reset_MdE_SerialTx() {
+
+}
+
+
+/*********************************************
+ * Reset_MdE_SerialRx
+ *********************************************
+ * @brief:	resumen de la funcionalidad.
+ *
+ * @return:	void
+ */
+void Reset_MdE_SerialRx() {
+
+}
+
+
+/*********************************************
+ * Esperando_Delay
+ *********************************************
+ * @brief:	resumen de la funcionalidad.
+ *
+ * @return:	void
+ */
+void Esperando_Delay() {
+
+}
+
+
+/*********************************************
+ * Esperando_Inicio_de_Trama
+ *********************************************
+ * @brief:	resumen de la funcionalidad.
+ *
+ * @return:	void
+ */
+void Esperando_Inicio_de_Trama() {
+
+}
+
+
+/*********************************************
+ * Esperando_Fin_de_Trama
+ *********************************************
+ * @brief:	resumen de la funcionalidad.
+ *
+ * @return:	void
+ */
+void Esperando_Fin_de_Trama() {
+
+}
 
 
 // ====================================================================================

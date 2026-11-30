@@ -85,5 +85,9 @@ GPIO lpcLED( GPIO::puertos_e::PORT1, 1, GPIO::direccion_e::SALIDA, GPIO::activid
 void Inicializar() {
 //	 ### Systick ###
 	SysTick_Config( 1 );
+
+//	 ### Máquinas de Estados ###
+	Reset_MdE_SerialRx();
+	Reset_MdE_SerialTx();
 }
 

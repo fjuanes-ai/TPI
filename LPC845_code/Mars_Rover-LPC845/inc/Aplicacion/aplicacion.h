@@ -34,6 +34,8 @@
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
 	void MaquinaDeEstados_General();
+	void Reset_MdE_SerialTx();
+	void Reset_MdE_SerialRx();
     /*  
     #if defined (__cplusplus)
     	extern "C" {
