@@ -16,12 +16,11 @@
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
-	#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h>
-#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04-IRQ.h>
-#include "Drivers/tipos.h"
+	#include "Drivers/tipos.h"
+	#include "Drivers/LPC845.h"
 	#include "Modulos/includeModulos.h"
 	#include "Drivers/Systick/systick.h"
-	#include "Drivers/LPC845.h"
+	#include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 	#include "Drivers/C-Timer/c_timer.h"
 	
 
@@ -40,6 +39,4 @@
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
     void Inicializar();
-    void SecuenciaTRIG();
-
 #endif          /* APLICACION_INICIALIZAR_H_ */

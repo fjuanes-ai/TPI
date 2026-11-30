@@ -10,8 +10,9 @@
  * 					Iván Yopolo
  *
  *********************************************/
-//
+
 #include "Aplicacion/inicializar.h"
+#include "Aplicacion/aplicacion.h"
 
 
 int main( void ) {
@@ -19,9 +20,8 @@ int main( void ) {
 	Inicializar();
 
     while ( 1 ) {
-
+    	MaquinaDeEstados_General();
     }
-
 
 
     return 0;

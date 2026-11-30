@@ -16,8 +16,7 @@
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
-	#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04-IRQ.h>
-#include "Modulos/includeModulos.h"
+	#include "Modulos/includeModulos.h"
 	#include "Drivers/C-Timer/c_timer.h"
 	
 

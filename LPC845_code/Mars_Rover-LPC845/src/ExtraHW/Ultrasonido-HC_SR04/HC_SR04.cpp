@@ -12,8 +12,7 @@
 /* ###########################################
  * ### INCLUDES ###
  * ########################################### */
-#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h>
-#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04-IRQ.h>
+#include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 
 
 /* ###########################################
@@ -40,12 +39,7 @@
 /* ###########################################
  * ### PROTOTIPOS DE FUNCIONES PRIVADAS ###
  * ########################################### */
-//#if defined (__cplusplus)
-//	extern "C" {
-//		static void SecuenciaTRIG();
-//		static void SecuenciaECHO();
-//	}
-//#endif
+//
 
 
 // ====================================================================================
@@ -55,25 +49,7 @@
 /* ###########################################
  * ### FUNCIONES PRIVADAS ###
  * ########################################### */
-
-/* #############################################
- * SecuenciaTRIG (ASYNC)
- * #############################################
- * Función asíncrona de secuencia para TRIG.
- */
-//void SecuenciaTRIG() {
 //
-//}
-
-
-/* #############################################
- * SecuenciaECHO (ASYNC)
- * #############################################
- * Función asíncrona de secuencia para ECHO.
- */
-//void SecuenciaECHO() {
-//
-//}
 
 
 // ====================================================================================
@@ -258,48 +234,7 @@ void Ultrasonido::HandlerDelPeriferico() {
 
 	if ( !__ticksUpdateCount ) {
 		__ticksUpdateCount = __MAX_TICKS_UPDATE;
-		// TODO: implementar...
 	}
 }
-
-
-// ====================================================================================
-// >> EN DESUSO: Implementación vieja previa al CTimer.
-// ====================================================================================
-
-
-
-///* #############################################
-// * Trig_Pulse
-// * #############################################
-// * Manda un pulso de 10 us a "TRIG".
-// */
-//void Ultrasonido::Trig_Pulse() {
-//
-////	__trigHW.SetPin();
-//	__pulseSent = Y_PULSE;
-//}
-//
-//
-///* #############################################
-// * Check_Echo
-// * #############################################
-// * Checkea si recibió un pulso como eco.
-// */
-//void Ultrasonido::Check_Echo() {
-//
-//}
-//
-//
-///* #############################################
-// * Stop_Trig_Pulse
-// * #############################################
-// * Para el pulso del TRIG.
-// */
-//void Ultrasonido::Stop_Trig_Pulse() {
-//
-////	__trigHW.ClrPin();
-//	__pulseSent = N_PULSE;
-//}
 
 

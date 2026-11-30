@@ -1,22 +1,21 @@
-/*********************************************
+/*
+ * aplicacion.h
  *
- * ### HC_SR04-IRQ.h ###
- * 
- * @brief           Descripción del módulo...
- * @date            Jun 24, 2026
- * @author          iyopolo
- *
- *********************************************/
+ *  Created on: Nov 29, 2026
+ *      Author: iyopolo
+ */
 
 
-#ifndef         DRIVERS_Ultrasonido_HC_SR04_HC_SR04_IRQ_H_
-    #define     DRIVERS_Ultrasonido_HC_SR04_HC_SR04_IRQ_H_
 
+#ifndef         APLICACION_APLICACION_H_     
+    #define     APLICACION_APLICACION_H_
+
+    // #include    "Aplicacion/aplicacion.h"
 
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
-	#include <ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h>
+    //
 
 
     /* ###########################################
@@ -34,7 +33,14 @@
     /* ###########################################
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
-    void HC_SR04_IRQ( void );
+	void MaquinaDeEstados_General();
+    /*  
+    #if defined (__cplusplus)
+    	extern "C" {
+	    	void Funcion_ASYNC();
+	    }
+    #endif
+    */
 
 
     /* ###########################################
@@ -43,4 +49,4 @@
     //
 
 
-#endif          /* DRIVERS_Ultrasonido_HC_SR04_HC_SR04_IRQ_H_ */
+#endif          /* APLICACION_APLICACION_H_ */
