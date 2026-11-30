@@ -56,9 +56,9 @@
 //	#define	__MOTOR_VIRAJE_ENA_PORT		0
 //	#define	__MOTOR_VIRAJE_ENA_PIN		22
 	#define	__MOTOR_VIRAJE_IN1_PORT		0
-	#define	__MOTOR_VIRAJE_IN1_PIN		20
+	#define	__MOTOR_VIRAJE_IN1_PIN		21
 	#define	__MOTOR_VIRAJE_IN2_PORT		0
-	#define	__MOTOR_VIRAJE_IN2_PIN		21
+	#define	__MOTOR_VIRAJE_IN2_PIN		22
 
 	// >> UART: comunicación asíncrona
 	#define __UART_TX_PORT				0
