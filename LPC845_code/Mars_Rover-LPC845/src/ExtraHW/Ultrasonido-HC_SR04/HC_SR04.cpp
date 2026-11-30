@@ -35,6 +35,7 @@
 /* ###########################################
  * ### INCLUDES ###
  * ########################################### */
+#include "Aplicacion/inicializar.h"
 #include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 
 
@@ -50,7 +51,8 @@ extern Uart serialCOMS_LPC_ESP;
 #define		__PWM_MAT_CHANNEL_DEFAULT	3
 #define 	__PWM_PERIOD_DEFAULT		100e3				// us = 10^(-6) s.
 #define 	__PWM_DUTY_CYCLE_DEFAULT	10					// us = 10^(-6) s.
-#define		__MAX_TICKS_UPDATE			2500				// ms = 10^(-3) s.
+//#define		__MAX_TICKS_UPDATE			2500				// ms = 10^(-3) s.
+#define		__MAX_TICKS_UPDATE			80					// ms = 10^(-3) s.
 #define		__MSG_SIZE_IN_BYTES			4
 
 
@@ -128,7 +130,6 @@ volatile void Callback_CAP_Save_Time() {
  */
 Us_HC_SR04::Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 						uint8_t portEcho, uint8_t pinEcho,
-						const char inputTrama[],
 						CTimer *inputCTimerObject ) :
 			__ticksUpdateCount( 0 ),
 			__MATchannelPWM( __PWM_MAT_CHANNEL_DEFAULT ),
@@ -151,10 +152,7 @@ Us_HC_SR04::Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 	__CTimerFeatures->Enable_Timer_Prescale( true );
 	__CTimerFeatures->Reset_Timer_Prescale();
 
-	// ## Tx ##
-	this->ArmadoDeTrama( inputTrama );
-
-	// ## Callback para Tx + censado de datos ##
+	// ## Callback para censado de datos ##
 	this->InstalarPerifericoTemporizado( this );
 }
 
@@ -353,9 +351,6 @@ void Us_HC_SR04::Save_Distance_millimeters_from_Time_microSec() {
 	this->Measure_Time();
 
 	__distance_millimeters = (__measuredTime_microSec * 343) / 2000;
-//	__distance_millimeters = __measuredTime_microSec * (343.0 / 1000.0) / 2;
-//	__distance_millimeters = __measuredTime_microSec * 100 / 583;	// Aproximación de la mitad de la velocidad del sonido.
-//	__distance_millimeters = __measuredTime_microSec * 10 / 58.0;
 
 	if ( __measuredTime_microSec <= (uint32_t) Us_HC_SR04::TIME_MIN )
 		__distance_millimeters = Us_HC_SR04::DISTANCE_MIN;
@@ -381,73 +376,18 @@ void Us_HC_SR04::HandlerDelPeriferico() {
 		__ticksUpdateCount = __MAX_TICKS_UPDATE;
 
 		this->Save_Distance_millimeters_from_Time_microSec();
-
-		// TODO: Armar trama con datos de sensado...
-		this->EnvioDeDatos_UART();
 	}
 }
 
 
 /* #############################################
- * ArmadoDeTrama
+ * GetDistance_mm
  * #############################################
- * \brief:			Arma la trama para envío de datos del sensor (SERIAL/UART).
+ * \brief:			Devuelve la distancia en mm.
  */
-void Us_HC_SR04::ArmadoDeTrama( const char inputTrama[] ) {
-	__datosTx[0] = inputTrama[0];
-	__datosTx[3] = inputTrama[1];
-}
-
-
-/* #############################################
- * GuardarDatosSerial
- * #############################################
- * \brief:			Guardado de datos registrados para ser enviados
- * 					serialmente (UART).
- *
- * 	# Opción A #
- *  Toma la dirección de memoria de la variable como puntero a char,
- *  luego guarda ambos Bytes.
- *
- *  # Opción B #
- *  Utiliza uniones para poder transformar datos de tipo uint16_t a
- *  2 x uint8_t (serialización).
- */
-void Us_HC_SR04::GuardarDatosSerial() {
-	// # Opción A #
-//	for ( uint8_t index = 0; index < sizeof(__distance_millimeters); index ++ )
-//		__datosTx[index + 1] = ((uint8_t *) &__distance_millimeters)[index];
-
-
-	// # Opción B #
-//	typedef union SERIAL_PROTOCOL_DATA_u {
-//		uint16_t	dataInput;
-//		uint8_t	 	dataOutput[2];
-//	} SERIAL_PROTOCOL_DATA_t;
-
-	SERIAL_PROTOCOL_DATA_t temp_dataTx;
-	temp_dataTx.dataInput = __distance_millimeters;
-
-	for ( uint8_t index = 0; index < sizeof(temp_dataTx.dataInput); ++index )
-		__datosTx[index + 1] = temp_dataTx.dataOutput[index];
-}
-
-
-/* #############################################
- * EnvioDeDatos_UART
- * #############################################
- * \brief:			Envío de datos CRUDOS a la base de datos (PC) mediante
- * 					datos seriales UART (ESP).
- */
-void Us_HC_SR04::EnvioDeDatos_UART() {
-	// TODO: Armar trama con datos de sensado...
-//	this->ArmadoDeTrama();
-	this->GuardarDatosSerial();
-
-	serialCOMS_LPC_ESP.Transmit( (void *) __datosTx,
-								 __TX_BYTES_SIZE );
-//								 sizeof(__datosTx) + 2 * sizeof(unsigned const char) );
-//			 	 	 	 	 	 __MSG_SIZE_IN_BYTES );
+uint16_t Us_HC_SR04::GetDistance_mm() const {
+//	this->Save_Distance_millimeters_from_Time_microSec();
+	return __distance_millimeters;
 }
 
 

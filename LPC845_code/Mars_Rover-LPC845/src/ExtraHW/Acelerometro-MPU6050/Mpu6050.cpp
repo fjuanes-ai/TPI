@@ -1,5 +1,5 @@
 #include "ExtraHW/Acelerometro-MPU6050/Mpu6050.h"
-#include <math.h>
+//#include <math.h>
 namespace {
 
 // Registros
@@ -22,7 +22,7 @@ inline float applyDeadband(float v, float db)
 
 // ---------------------------------------------------------------------------
 
-Mpu6000::Mpu6000(I2C &bus, uint8_t addr7, DelayFn delayMs)
+Mpu6050::Mpu6050(I2C &bus, uint8_t addr7, DelayFn delayMs)
     : bus_(bus), addr_(addr7), delay_(delayMs),
       scale_(GRAVITY / 16384.0f), rate_(100),
       ref_{0, 0, 0}, acc_{0, 0, 0}, vel_{0, 0, 0}, prev_{0, 0, 0},
@@ -31,7 +31,7 @@ Mpu6000::Mpu6000(I2C &bus, uint8_t addr7, DelayFn delayMs)
 {
 }
 
-int Mpu6000::begin(Range range, uint8_t dlpf, uint16_t sampleRateHz, bool checkId)
+int Mpu6050::begin(Range range, uint8_t dlpf, uint16_t sampleRateHz, bool checkId)
 {
     uint8_t id = 0;
     int rc = whoAmI(id);
@@ -68,7 +68,7 @@ int Mpu6000::begin(Range range, uint8_t dlpf, uint16_t sampleRateHz, bool checkI
     return OK;
 }
 
-int Mpu6000::whoAmI(uint8_t &id)
+int Mpu6050::whoAmI(uint8_t &id)
 {
     return bus_.readReg(addr_, REG_WHO_AM_I, &id, 1);
 }
@@ -77,7 +77,7 @@ int Mpu6000::whoAmI(uint8_t &id)
 // Lectura directa
 // ---------------------------------------------------------------------------
 
-int Mpu6000::readRaw(int16_t raw[3])
+int Mpu6050::readRaw(int16_t raw[3])
 {
     uint8_t b[6];
     int rc = bus_.readReg(addr_, REG_ACCEL_XOUT_H, b, 6);   // burst: X, Y, Z
@@ -89,7 +89,7 @@ int Mpu6000::readRaw(int16_t raw[3])
     return OK;
 }
 
-int Mpu6000::readAccel(Vec3 &a)
+int Mpu6050::readAccel(Vec3 &a)
 {
     int16_t r[3];
     int rc = readRaw(r);
@@ -101,7 +101,7 @@ int Mpu6000::readAccel(Vec3 &a)
     return OK;
 }
 
-int Mpu6000::readAccelG(Vec3 &a)
+int Mpu6050::readAccelG(Vec3 &a)
 {
     int rc = readAccel(a);
     if (rc != OK) return rc;
@@ -116,7 +116,7 @@ int Mpu6000::readAccelG(Vec3 &a)
 // Aceleracion lineal y velocidad
 // ---------------------------------------------------------------------------
 
-int Mpu6000::calibrate(uint16_t samples)
+int Mpu6050::calibrate(uint16_t samples)
 {
     if (samples == 0) samples = 1;
 
@@ -140,12 +140,12 @@ int Mpu6000::calibrate(uint16_t samples)
     return OK;
 }
 
-int Mpu6000::update()
+int Mpu6050::update()
 {
     return update(1.0f / (float)rate_);
 }
 
-int Mpu6000::update(float dt)
+int Mpu6050::update(float dt)
 {
     Vec3 a;
     int rc = readAccel(a);
@@ -156,7 +156,7 @@ int Mpu6000::update(float dt)
     a.y -= ref_.y;
     a.z -= ref_.z;
 
-    float mag = sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
+//    float mag = sqrtf(a.x * a.x + a.y * a.y + a.z * a.z);
 
     a.x = applyDeadband(a.x, deadband_);
     a.y = applyDeadband(a.y, deadband_);
@@ -173,24 +173,24 @@ int Mpu6000::update(float dt)
     acc_  = a;
 
     // Velocidad cero automatica (opcional)
-    if (zuptEn_) {
-        if (mag < zuptThr_) {
-            if (++stillCnt_ >= (uint32_t)(zuptSec_ * rate_)) {
-                vel_.x = vel_.y = vel_.z = 0.0f;
-            }
-        } else {
-            stillCnt_ = 0;
-        }
-    }
+//    if (zuptEn_) {
+//        if (mag < zuptThr_) {
+//            if (++stillCnt_ >= (uint32_t)(zuptSec_ * rate_)) {
+//                vel_.x = vel_.y = vel_.z = 0.0f;
+//            }
+//        } else {
+//            stillCnt_ = 0;
+//        }
+//    }
     return OK;
 }
 
-float Mpu6000::speed() const
+float Mpu6050::speed() const
 {
-    return sqrtf(vel_.x * vel_.x + vel_.y * vel_.y + vel_.z * vel_.z);
+//    return sqrtf(vel_.x * vel_.x + vel_.y * vel_.y + vel_.z * vel_.z);
 }
 
-void Mpu6000::resetVelocity()
+void Mpu6050::resetVelocity()
 {
     vel_ = Vec3{0, 0, 0};
     acc_ = Vec3{0, 0, 0};
@@ -199,7 +199,7 @@ void Mpu6000::resetVelocity()
     stillCnt_ = 0;
 }
 
-void Mpu6000::enableZeroVelocity(bool enable, float thr, float seconds)
+void Mpu6050::enableZeroVelocity(bool enable, float thr, float seconds)
 {
     zuptEn_   = enable;
     zuptThr_  = thr;
@@ -211,12 +211,12 @@ void Mpu6000::enableZeroVelocity(bool enable, float thr, float seconds)
 // Privado
 // ---------------------------------------------------------------------------
 
-int Mpu6000::wr(uint8_t reg, uint8_t val)
+int Mpu6050::wr(uint8_t reg, uint8_t val)
 {
     return bus_.writeReg(addr_, reg, &val, 1);
 }
 
-void Mpu6000::delayMs(uint32_t ms)
+void Mpu6050::delayMs(uint32_t ms)
 {
     if (delay_) {
         delay_(ms);

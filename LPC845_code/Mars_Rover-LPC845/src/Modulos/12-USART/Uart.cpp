@@ -230,13 +230,13 @@ void Uart::Transmit ( void * msg , uint32_t n )
 
 
 /*************************************************************************
- * Message
+ * Receive
  *************************************************************************
  *
  * Como a 9600 baudios un dato tarda en mandarse/recibirse aprox 1 ms,
  * pregunta cada que llega un dato para ir cargando mientras espera al PopRx.
  */
-uint8_t Uart:: Message ( void * msg , uint32_t n )
+uint8_t Uart:: Receive ( void * msg , uint32_t n )
 {
 	uint8_t dato;
 
@@ -256,7 +256,7 @@ uint8_t Uart:: Message ( void * msg , uint32_t n )
 	}
 	return 0;
 }
-uint8_t Uart:: Message ( void * msg )
+uint8_t Uart:: Receive ( void * msg )
 {
 	uint8_t dato;
 

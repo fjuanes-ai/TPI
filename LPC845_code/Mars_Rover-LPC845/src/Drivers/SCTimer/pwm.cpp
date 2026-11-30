@@ -6,8 +6,9 @@
 SctPwm::SctPwm(uint32_t systemClockHz,uint8_t pin_movible , uint8_t port , uint8_t pin): systemClock_(systemClockHz),frequency_(1000U),dutyPercent_(50.0f),pinMovible_(pin_movible),
 port_(port),pin_(pin)
 {
+	Config( SctCounter::L, pinMovible_, port_, pin_, frequency_ );
 
- instancia_ = this;
+	instancia_ = this;
 }
 
 void SctPwm::init()

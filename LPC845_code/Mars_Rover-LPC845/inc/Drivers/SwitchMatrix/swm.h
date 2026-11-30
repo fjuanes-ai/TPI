@@ -41,7 +41,7 @@
  **********************************************************************************************************************************/
 
 #define		PIN_ASSIGN			(( volatile uint32_t*)	0x4000C000)
-
+// PINES MOVIBLES
 #define		PA_U0_TXD			0
 #define		PA_U0_RXD			1
 #define		PA_U0_RTS			2

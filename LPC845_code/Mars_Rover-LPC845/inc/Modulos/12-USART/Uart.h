@@ -83,8 +83,8 @@ class Uart : public ComunicacionAsincronica
 				uint32_t maxRx , uint32_t maxTx);
 		void Transmit ( const char * msg) ;
 		void Transmit ( void * msg , uint32_t n );
-		uint8_t Message ( void * msg , uint32_t n );
-		uint8_t Message ( void * msg );
+		uint8_t Receive ( void * msg , uint32_t n );
+		uint8_t Receive ( void * msg );
 
 		void UART_IRQHandler (void);
 	private:

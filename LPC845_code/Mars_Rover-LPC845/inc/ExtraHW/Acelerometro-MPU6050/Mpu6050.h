@@ -2,26 +2,26 @@
 #define MPU6000_H
 
 /*
- * Mpu6000 - Acelerometro MPU-6000 / MPU-6050 sobre I2cMaster (solo acelerometro).
+ * Mpu6050 - Acelerometro MPU-6000 / MPU-6050 sobre I2cMaster (solo acelerometro).
  *
  * Ejemplo:
  *   I2cMaster i2c(I2C0, 12000000);
  *   i2c.begin(400000);
  *
- *   Mpu6000 imu(i2c, 0x68, delayMs);        // delayMs: tu funcion de espera en ms
- *   imu.begin(Mpu6000::RANGE_4G, 3, 100);   // +-4g, filtro 44 Hz, 100 Hz de muestreo
+ *   Mpu6050 imu(i2c, 0x68, delayMs);        // delayMs: tu funcion de espera en ms
+ *   imu.begin(Mpu6050::RANGE_4G, 3, 100);   // +-4g, filtro 44 Hz, 100 Hz de muestreo
  *   imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
  *
  *   // cada 10 ms (timer):
  *   imu.update(0.010f);
- *   Mpu6000::Vec3 a = imu.acceleration();   // m/s2 (sin gravedad)
- *   Mpu6000::Vec3 v = imu.velocity();       // m/s
+ *   Mpu6050::Vec3 a = imu.acceleration();   // m/s2 (sin gravedad)
+ *   Mpu6050::Vec3 v = imu.velocity();       // m/s
  *   float s = imu.speed();                  // m/s (modulo)
  */
 
 #include "Drivers/I2C/I2C.h"
 
-class Mpu6000 {
+class Mpu6050 {
 public:
     enum Range : uint8_t { RANGE_2G = 0, RANGE_4G = 1, RANGE_8G = 2, RANGE_16G = 3 };
 
@@ -35,7 +35,7 @@ public:
     // addr7: 0x68 (AD0 a GND) o 0x69 (AD0 a VCC).
     // delayMs: funcion de espera en milisegundos. Si es nullptr se usa un
     // bucle de espera aproximado (calibrado para ~12 MHz).
-    Mpu6000(I2C &bus, uint8_t addr7 = 0x68, DelayFn delayMs = nullptr);
+    Mpu6050(I2C &bus, uint8_t addr7 = 0x68, DelayFn delayMs = nullptr);
 
     // dlpf: 1..6 -> ancho de banda del acelerometro 184, 94, 44, 21, 10, 5 Hz.
     // sampleRateHz: 4..1000. checkId=false si tu modulo es un clon con otro WHO_AM_I.

@@ -74,9 +74,10 @@
 
 		// ### Variables ###
 		public:
-			uint16_t		__distance_millimeters;
+			//
 
 		private:
+			uint16_t		__distance_millimeters;
 			uint16_t		__ticksUpdateCount;
 
 			// ## MAT = TRIG ##
@@ -105,7 +106,6 @@
 			// ## Constructor ##
 						Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 									uint8_t portEcho, uint8_t pinEcho,
-									const char inputTrama[] = "[]",
 									CTimer *inputCTimerObject = nullptr );
 
 			// ## Sensado de datos ##
@@ -116,6 +116,7 @@
 			void 		Measure_Time();
 			void 		Save_Distance_millimeters_from_Time_microSec();
 			void		HandlerDelPeriferico();
+			uint16_t	GetDistance_mm() const;
 //						~Ultrasonido();
 
 		private:

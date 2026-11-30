@@ -13,31 +13,14 @@
  * ### INCLUDES ###
  * ########################################### */
 #include "Aplicacion/inicializar.h"
+#include "Aplicacion/aplicacion.h"
+#include "Aplicacion/protocoloSerial.h"
 
 
 /* ###########################################
  * ### MACROS & TIPOS DE DATOS PRIVADOS ###
  * ########################################### */
-#define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)
-
-/***************************
- *** PINOUT ***
- ***************************/
-// >> HC_SR04: Sensor ultrasónico
-#define __HC_SR04_TRIG_PORT			1
-#define __HC_SR04_TRIG_PIN			0
-#define __HC_SR04_ECHO_PORT			0
-#define __HC_SR04_ECHO_PIN			8
-
-// >> UART: comunicación asíncrona
-#define __UART_TX_PORT				0
-#define __UART_TX_PIN				25
-#define __UART_RX_PORT				0
-#define __UART_RX_PIN				24
-#define __UART_USART_x				0
-#define __UART_BAUDRATE				9600
-#define __UART_MAX_RX				1024
-#define __UART_MAX_TX				1024
+//
 
 
 /* ###########################################
@@ -49,15 +32,33 @@
 /* ###########################################
  * ### VARIABLES GLOBALES PRIVADAS ###
  * ########################################### */
-CTimer ctimerObject( __CTIMER_PRESCALER_FREQ );
-Us_HC_SR04 sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
-						   __HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
-						   "[]",
-						   &ctimerObject );
-Uart serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
-				__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
-				__UART_MAX_RX, __UART_MAX_TX );
-GPIO lpcLED( GPIO::puertos_e::PORT1, 1, GPIO::direccion_e::SALIDA, GPIO::actividad_e::BAJO );
+
+// ### Periféricos ###
+CTimer 	ctimerObject( __CTIMER_PRESCALER_FREQ );
+Uart 	serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
+						 	__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
+							__UART_MAX_RX, __UART_MAX_TX );
+//I2C 	i2c( I2C0, 12000000 );
+
+// ### Timers ###
+Timer 	timer_SerialTimeout( Timer::bases_t::DEC, nullptr );
+Timer 	timer_RxDelay;
+Timer 	timer_TxDelay;
+
+// ### Hardware ###
+GPIO 	lpcLED( GPIO::puertos_e::PORT1, 0, GPIO::direccion_e::SALIDA, GPIO::actividad_e::BAJO );
+Us_HC_SR04 	sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
+						   	__HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
+							&ctimerObject );
+//Mpu6050 imu( i2c, 0x68, delayMs );        // delayMs: tu funcion de espera en ms
+//Mpu6050 imu( i2c, 0x68, nullptr );
+SctPwm  motorPrincipal( FREQ_CLOCK, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN );
+GPIO	motorPrincipal_avance( __MOTOR_PRINCIPAL_IN1_PORT, __MOTOR_PRINCIPAL_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorPrincipal_retroceso( __MOTOR_PRINCIPAL_IN2_PORT, __MOTOR_PRINCIPAL_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+
+//SctPwm  motorViraje( FREQ_CLOCK, __MOTOR_VIRAJE_PIN_MOVIBLE, __MOTOR_VIRAJE_ENA_PORT, __MOTOR_VIRAJE_ENA_PIN );
+GPIO	motorViraje_izquierda( __MOTOR_VIRAJE_IN1_PORT, __MOTOR_VIRAJE_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
 
 
 /* ###########################################
@@ -87,7 +88,24 @@ void Inicializar() {
 	SysTick_Config( 1 );
 
 //	 ### Máquinas de Estados ###
-	Reset_MdE_SerialRx();
-	Reset_MdE_SerialTx();
+//	Reset_MdE_SerialRx();
+//	Reset_MdE_SerialTx();
+
+//	### Hardware ###
+
+//	## I2C ##
+//	i2c.begin( 400000 );
+//	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
+
+//	## Acelerometro ##
+//	imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
+
+//	## Motores ##
+//	motorPrincipal.
+//	motorViraje.
+	motorPrincipal_avance.ClrPin();
+	motorPrincipal_retroceso.ClrPin();
+	motorViraje_derecha.ClrPin();
+	motorViraje_izquierda.ClrPin();
 }
 

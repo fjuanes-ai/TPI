@@ -15,7 +15,8 @@
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
-    //
+    #include  	"Aplicacion/protocoloSerial.h"
+	#include 	"Aplicacion/inicializar.h"
 
 
     /* ###########################################
@@ -34,15 +35,9 @@
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
 	void MaquinaDeEstados_General();
-	void Reset_MdE_SerialTx();
-	void Reset_MdE_SerialRx();
-    /*  
-    #if defined (__cplusplus)
-    	extern "C" {
-	    	void Funcion_ASYNC();
-	    }
-    #endif
-    */
+//	void Reset_MdE_SerialTx();
+//	void Reset_MdE_SerialRx();
+	void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize );
 
 
     /* ###########################################

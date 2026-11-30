@@ -46,6 +46,7 @@
 //									 	 	 uint8_t portEcho, uint8_t pinEcho ) = 0;
 			virtual void 		Measure_Time() = 0;
 			virtual void 		Save_Distance_millimeters_from_Time_microSec() = 0;
+			virtual uint16_t	GetDistance_mm() const = 0;
 //			virtual void 		Set_Callback_Sequence( volatile void (**inputCallback)(void) ) = 0;
 //			virtual void 		InicioDeSecuencia() = 0;
 //						~Ultrasonido();

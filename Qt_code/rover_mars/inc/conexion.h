@@ -28,9 +28,9 @@ class conexion : public QObject {
          */
         typedef enum comandos_e {
             COMANDO_AVANZAR = 'W',
+            COMANDO_IZQUIERDA = 'A',
             COMANDO_RETROCEDER = 'S',
             COMANDO_DERECHA = 'D',
-            COMANDO_IZQUIERDA = 'I',
             COMANDO_FRENAR = ' '
         } comandos_t;
 

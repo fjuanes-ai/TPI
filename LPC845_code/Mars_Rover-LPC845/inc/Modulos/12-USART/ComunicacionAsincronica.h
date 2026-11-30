@@ -45,8 +45,8 @@ class ComunicacionAsincronica
 		ComunicacionAsincronica();
 		virtual void Transmit ( const char * msg) = 0;
 		virtual void Transmit ( void * msg , uint32_t n ) = 0;
-		virtual uint8_t Message ( void * msg , uint32_t n ) = 0;
-		virtual uint8_t Message ( void * msg ) = 0;
+		virtual uint8_t Receive ( void * msg , uint32_t n ) = 0;
+		virtual uint8_t Receive ( void * msg ) = 0;
 		virtual void UART_IRQHandler (void) = 0;
 		virtual ~ComunicacionAsincronica();
 
