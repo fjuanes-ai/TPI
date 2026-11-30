@@ -1,0 +1,8 @@
+../src/Modulos/PuenteH/puenteh.cpp:3:1:HBridge::HBridge(Gpio&, Gpio&, SctPwm&)	24	static
+../src/Modulos/PuenteH/puenteh.cpp:8:6:void HBridge::init()	16	static
+../src/Modulos/PuenteH/puenteh.cpp:15:6:void HBridge::apply(state_t, float)	24	static
+../src/Modulos/PuenteH/puenteh.cpp:61:6:void HBridge::forward(float)	16	static
+../src/Modulos/PuenteH/puenteh.cpp:62:6:void HBridge::reverse(float)	16	static
+../src/Modulos/PuenteH/puenteh.cpp:63:6:void HBridge::brake()	16	static
+../src/Modulos/PuenteH/puenteh.cpp:64:6:void HBridge::coast()	16	static
+../src/Modulos/PuenteH/puenteh.cpp:66:6:void HBridge::setSpeed(float)	16	static

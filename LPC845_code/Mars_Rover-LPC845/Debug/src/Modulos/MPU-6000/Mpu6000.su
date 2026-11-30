@@ -1,0 +1,15 @@
+../src/Modulos/MPU-6000/Mpu6000.cpp:16:14:float {anonymous}::applyDeadband(float, float)	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:25:1:Mpu6000::Mpu6000(I2C&, uint8_t, DelayFn)	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:34:5:int Mpu6000::begin(Range, uint8_t, uint16_t, bool)	32	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:71:5:int Mpu6000::whoAmI(uint8_t&)	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:80:5:int Mpu6000::readRaw(int16_t*)	40	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:92:5:int Mpu6000::readAccel(Vec3&)	40	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:104:5:int Mpu6000::readAccelG(Vec3&)	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:119:5:int Mpu6000::calibrate(uint16_t)	64	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:143:5:int Mpu6000::update()	16	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:148:5:int Mpu6000::update(float)	48	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:188:7:float Mpu6000::speed() const	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:193:6:void Mpu6000::resetVelocity()	16	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:202:6:void Mpu6000::enableZeroVelocity(bool, float, float)	24	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:214:5:int Mpu6000::wr(uint8_t, uint8_t)	32	static
+../src/Modulos/MPU-6000/Mpu6000.cpp:219:6:void Mpu6000::delayMs(uint32_t)	24	static
