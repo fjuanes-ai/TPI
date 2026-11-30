@@ -195,25 +195,25 @@ void SctPwm::stop()
 
 }
 
-void SctPwm::setCallback(Callback callback)
-{
-    callback_ = callback;
-
-    handler();
-}
-
-void SctPwm::handler()
-{
-    if (callback_ != nullptr)
-    {
-        callback_();
-    }
-}
-
-void SctPwm::callbackPWM()
-{
-    ciclosPWM_++;
-}
+//void SctPwm::setCallback(Callback callback)
+//{
+//    callback_ = callback;
+//
+//    handler();
+//}
+//
+//void SctPwm::handler()
+//{
+//    if (callback_ != nullptr)
+//    {
+//        callback_();
+//    }
+//}
+//
+//void SctPwm::callbackPWM()
+//{
+//    ciclosPWM_++;
+//}
 
 uint32_t SctPwm::getCiclosPWM() const
 {
@@ -223,12 +223,12 @@ uint32_t SctPwm::getCiclosPWM() const
 SctPwm* SctPwm::instancia_ = nullptr;
 
 
-void SctPwm::SCT_IRQHandler()
-{
-    if (instancia_ != nullptr)
-    {
-        instancia_->callbackPWM();
-    }
-}
+//void SctPwm::SCT_IRQHandler()
+//{
+//    if (instancia_ != nullptr)
+//    {
+//        instancia_->callbackPWM();
+//    }
+//}
 
 

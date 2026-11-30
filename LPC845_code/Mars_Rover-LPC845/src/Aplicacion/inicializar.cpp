@@ -38,7 +38,7 @@ CTimer 	ctimerObject( __CTIMER_PRESCALER_FREQ );
 Uart 	serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
 						 	__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
 							__UART_MAX_RX, __UART_MAX_TX );
-//I2C 	i2c( I2C0, 12000000 );
+I2C 	i2c( I2C0, FREQ_CLOCK );
 
 // ### Timers ###
 Timer 	timer_SerialTimeout( Timer::bases_t::DEC, nullptr );
@@ -51,7 +51,7 @@ Us_HC_SR04 	sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
 						   	__HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
 							&ctimerObject );
 //Mpu6050 imu( i2c, 0x68, delayMs );        // delayMs: tu funcion de espera en ms
-//Mpu6050 imu( i2c, 0x68, nullptr );
+Mpu6050 imu( i2c, 0x68, nullptr );
 SctPwm  motorPrincipal( FREQ_CLOCK, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN );
 GPIO	motorPrincipal_avance( __MOTOR_PRINCIPAL_IN1_PORT, __MOTOR_PRINCIPAL_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
 GPIO	motorPrincipal_retroceso( __MOTOR_PRINCIPAL_IN2_PORT, __MOTOR_PRINCIPAL_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
@@ -94,17 +94,19 @@ void Inicializar() {
 //	### Hardware ###
 
 //	## I2C ##
-//	i2c.begin( 400000 );
-//	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
+	i2c.begin( 400e3 );
+	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
 
 //	## Acelerometro ##
-//	imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
+	imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
 
 //	## Motores ##
-//	motorPrincipal.
-//	motorViraje.
+	motorPrincipal.init();
+	motorPrincipal.Config( SctCounter::L, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN, __SCTIMER_OUTPUT_FREQ );
+
 	motorPrincipal_avance.ClrPin();
 	motorPrincipal_retroceso.ClrPin();
+
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();
 }

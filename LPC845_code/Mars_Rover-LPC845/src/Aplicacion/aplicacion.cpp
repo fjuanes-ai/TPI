@@ -25,8 +25,8 @@
 
 // ## Rx ##
 // x10^(-1) s
-#define SERIAL_TIMEOUT		5
-#define SERIAL_RX_DELAY		5
+#define SERIAL_TIMEOUT		100
+#define SERIAL_RX_DELAY		100
 
 
 // ### Máquinas de Estados ###
@@ -68,7 +68,7 @@ uint8_t 	TxBuff[__UART_MAX_TX];
     }
 #endif
 
-void ArmarTrama( int8_t *inputTrama, uint32_t txSize,
+void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
 				 int8_t inicioDeTrama, int8_t finDeTrama );
 
 
@@ -77,18 +77,20 @@ void ArmarTrama( int8_t *inputTrama, uint32_t txSize,
  * ########################################### */
 
 // ### Máquinas de Estados ###
+
 // ## Serial Tx ##
 //void (*MdE_SerialTx[MDE_SERIALTX_ESTADOS])() = {
 //		Esperando_Delay
 //};
 Estados_SerialTx_t estado_SerialTx = Estados_SerialTx_t::ESPERANDO_DELAY;
-//
+
+// ## Serial Rx ##
 //void (*MdE_SerialRx[MDE_SERIALRX_ESTADOS])() = {
 //		Esperando_Inicio_de_Trama,
 //		Esperando_Fin_de_Trama
 //};
 Estados_SerialRx_t estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
-//
+
 
 
 // ====================================================================================
@@ -107,27 +109,31 @@ Estados_SerialRx_t estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRA
  *
  * @return:	void
  */
-void ArmarTrama( int8_t *inputTrama, uint32_t txSize,
+void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
 				 int8_t inicioDeTrama, int8_t finDeTrama ) {
 
 
-	if ( !inputTrama ) {	// # Dinámico #
-		delete[] inputTrama;
-		inputTrama = new int8_t[txSize];
+	if ( txSize < 0 ) {	// < ERROR >
+		return;
+	}
 
-		if ( !inputTrama ) {
-			return;
-		}
-	} else {
-		if ( txSize > 0 ) {	// # Local #
-			//
-		} else {			// < ERROR >
+	if ( !(*inputTrama) ) {	// # Dinámico #
+		delete[] (*inputTrama);
+		*inputTrama = new int8_t[txSize];
+
+		if ( !(*inputTrama) ) {
 			return;
 		}
 	}
 
-	inputTrama[0] = inicioDeTrama;
-	inputTrama[txSize - 1] = finDeTrama;
+
+	for ( uint32_t i = 1; i < txSize - 1; ++i ) {
+		(*inputTrama)[i] = 0;
+	}
+
+
+	(*inputTrama)[0] = inicioDeTrama;
+	(*inputTrama)[txSize - 1] = finDeTrama;
 }
 
 
@@ -139,61 +145,76 @@ void ArmarTrama( int8_t *inputTrama, uint32_t txSize,
  * @return:	void
  *
  * Tipo de trama:
- * [123,456,789,123]
+ * [u=123,ax=456,ay=789,az=123]
  * Donde el primer valor es distancia del sensor ultrasónico,
  * y los siguientes 3 son aceleración en X-Y-Z.
  */
 void Serial_Transmitir() {
 	uint16_t 		distancia;
-//	Mpu6050::Vec3	aceleracion;
+	Mpu6050::Vec3	aceleracion;
 	int8_t			*trama = nullptr;
 	uint32_t 		txSize;
 	uint32_t 		tamCarTrama = sizeof(char);
-//	uint32_t		ultrasonidoTramaPos = tamCarTrama;
-//	uint32_t		acelerometroXTramaPos = ultrasonidoTramaPos + sizeof(distancia) + tamCarTrama;
-//	uint32_t		acelerometroYTramaPos = acelerometroXTramaPos + sizeof(aceleracion) + tamCarTrama;
-//	uint32_t		acelerometroZTramaPos = acelerometroYTramaPos + sizeof(aceleracion) + tamCarTrama;
+	uint32_t		ultrasonidoTramaPos = 3*tamCarTrama;													// '[' 'u' '='
+	uint32_t		acelerometroXTramaPos = ultrasonidoTramaPos + sizeof(distancia) + 4*tamCarTrama;		// ... ',' 'a' 'x' '='
+	uint32_t		acelerometroYTramaPos = acelerometroXTramaPos + sizeof(aceleracion.x) + 4*tamCarTrama;	// ... ',' 'a' 'y' '='
+	uint32_t		acelerometroZTramaPos = acelerometroYTramaPos + sizeof(aceleracion.x) + 4*tamCarTrama;	// ... ',' 'a' 'z' '='
 
 
 	// < DEBUG >
 	// >> Ver cómo mandar datos de aceleración.
 
 
-//	txSize = 2*tamCarTrama + sizeof(distancia) + 4*tamCarTrama + sizeof(aceleracion);	// 2 por inicio + fin de trama. 4 por separadores.
-	txSize = 2*tamCarTrama + sizeof(distancia);	// 2 por inicio + fin de trama.
+	txSize = 2*tamCarTrama + sizeof(distancia) + 3*tamCarTrama + sizeof(aceleracion) + 11*tamCarTrama;	// 2 por inicio + fin de trama. 3 por separadores. 11 caracteres de identificación.
+//	txSize = 2*tamCarTrama + sizeof(distancia);	// 2 por inicio + fin de trama.
 
-	ArmarTrama( trama, txSize, INICIO_DE_TRAMA, FIN_DE_TRAMA );
-//	trama[acelerometroXTramaPos - 1] = SEPARADOR_DE_TRAMA;
-//	trama[acelerometroYTramaPos - 1] = SEPARADOR_DE_TRAMA;
-//	trama[acelerometroZTramaPos - 1] = SEPARADOR_DE_TRAMA;
+	ArmarTrama( &trama, txSize, INICIO_DE_TRAMA, FIN_DE_TRAMA );
+
+	trama[ultrasonidoTramaPos + sizeof(distancia)] = SEPARADOR_DE_TRAMA;
+	trama[acelerometroXTramaPos + sizeof(aceleracion.x)] = SEPARADOR_DE_TRAMA;
+	trama[acelerometroYTramaPos + sizeof(aceleracion.y)] = SEPARADOR_DE_TRAMA;
+
+	trama[1] = CAR_ULTRASONIDO;
+	trama[2] = IDENTIFICADOR;
+
+	trama[acelerometroXTramaPos - 3*tamCarTrama] = CAR_ACELERACION;
+	trama[acelerometroXTramaPos - 2*tamCarTrama] = CAR_EJE_X;
+	trama[acelerometroXTramaPos - 1*tamCarTrama] = IDENTIFICADOR;
+
+	trama[acelerometroYTramaPos - 3*tamCarTrama] = CAR_ACELERACION;
+	trama[acelerometroYTramaPos - 2*tamCarTrama] = CAR_EJE_Y;
+	trama[acelerometroYTramaPos - 1*tamCarTrama] = IDENTIFICADOR;
+
+	trama[acelerometroZTramaPos - 3*tamCarTrama] = CAR_ACELERACION;
+	trama[acelerometroZTramaPos - 2*tamCarTrama] = CAR_EJE_Z;
+	trama[acelerometroZTramaPos - 1*tamCarTrama] = IDENTIFICADOR;
 
 	// ### Obtención de valores ###
 
 	// ## Ultrasonido ##
 	distancia = sensor_hc_sr04.GetDistance_mm();
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
-		trama[tamCarTrama + i] = 0xFF & (distancia  >> (8 * i));
+		trama[ultrasonidoTramaPos + i] = (distancia == 0) ? '0' : ((int8_t *) &distancia)[i];
 	}
 
 	// ## Acelerómetro ##
-	/*
 	imu.update( 0.010f );
 	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
+	// TODO: revisar escritura de '0' o si mandar todo binario.
 	// X
-	for ( uint8_t i = 0; i < sizeof(float); ++i ) {
-		trama[acelerometroXTramaPos] = 0xFF & (aceleracion.x >> (8 * i));
+	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
+		trama[acelerometroXTramaPos + i] = (aceleracion.x == 0) ? '0' : ((int8_t *) &(aceleracion.x))[i];
 	}
 
 	// Y
-	for ( uint8_t i = 0; i < sizeof(float); ++i ) {
-		trama[acelerometroYTramaPos] = 0xFF & (aceleracion.y >> (8 * i));
+	for ( uint8_t i = 0; i < sizeof(aceleracion.y); ++i ) {
+		trama[acelerometroYTramaPos + i] = (aceleracion.y == 0) ? '0' : ((int8_t *) &(aceleracion.y))[i];
 	}
 
 	// Z
-	for ( uint8_t i = 0; i < sizeof(float); ++i ) {
-		trama[acelerometroZTramaPos] = 0xFF & (aceleracion.z >> (8 * i));
+	for ( uint8_t i = 0; i < sizeof(aceleracion.z); ++i ) {
+		trama[acelerometroZTramaPos + i] = (aceleracion.z == 0) ? '0' : ((int8_t *) &(aceleracion.z))[i];
 	}
-	 */
 
 	// ### Armado de trama ###
 
@@ -326,6 +347,20 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 /* ###########################################
  * ### FUNCIONES PÚBLICAS ###
  * ########################################### */
+
+/*********************************************
+ * CheckTimers
+ *********************************************
+ * @brief:	Checkea por eventos de timers.
+ *
+ * @return:	void
+ */
+void CheckTimers() {
+	timer_RxDelay.TmrEvent();
+	timer_TxDelay.TmrEvent();
+	timer_SerialTimeout.TmrEvent();
+}
+
 
 /*********************************************
  * MaquinaDeEstados_General

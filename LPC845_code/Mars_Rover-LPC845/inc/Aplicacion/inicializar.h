@@ -33,6 +33,7 @@
      * ########################################### */
 
 	#define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)
+	#define	__SCTIMER_OUTPUT_FREQ		1					// Hz
 
 	/***************************
 	 *** PINOUT ***
@@ -67,8 +68,9 @@
 	#define __UART_RX_PIN				24
 	#define __UART_USART_x				0
 	#define __UART_BAUDRATE				9600
-	#define __UART_MAX_RX				1024
-	#define __UART_MAX_TX				1024
+// 	TODO: revisar macros.
+	#define __UART_MAX_RX				9
+	#define __UART_MAX_TX				50
 
 
     /* ###########################################
@@ -78,7 +80,7 @@
 	// ### Periféricos ###
 	extern CTimer ctimerObject;
 	extern Uart serialCOMS_LPC_ESP;
-//	extern I2C i2c;
+	extern I2C i2c;
 	extern SctPwm motorPrincipal;
 	extern GPIO	  motorPrincipal_avance;
 	extern GPIO	  motorPrincipal_retroceso;
@@ -94,7 +96,7 @@
 	// ### Hardware ###
 	extern GPIO lpcLED;
 	extern Us_HC_SR04 sensor_hc_sr04;
-//	extern Mpu6050 imu;
+	extern Mpu6050 imu;
 
 
     /* ###########################################

@@ -20,6 +20,7 @@ int main( void ) {
 	Inicializar();
 
     while ( 1 ) {
+    	CheckTimers();
     	MaquinaDeEstados_General();
     }
 

@@ -24,10 +24,13 @@
 	// Ultrasonido + 3*aceleracion.
 	#define N_DATOS 	4
 
+	// Tipo de trama:
+	// [u=123,ax=456,ay=789,az=123]
 	typedef enum trama_e {
 		INICIO_DE_TRAMA = '[',
 		FIN_DE_TRAMA = ']',
 		SEPARADOR_DE_TRAMA = ',',
+		IDENTIFICADOR = '=',
 		CAR_ULTRASONIDO = 'u',
 		CAR_ACELERACION = 'a',
 		CAR_EJE_X = 'x',

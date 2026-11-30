@@ -9,7 +9,10 @@
 #include "Drivers/SwitchMatrix/swm.h"
 
 
-enum class SctCounter : uint8_t {L,H};
+enum SctCounter {
+	L,
+	H
+};
 // clase
 
 class SctPwm {
@@ -28,6 +31,7 @@ public:
     void Config(SctCounter counter,uint8_t pinMovible,uint8_t port,uint8_t pin,uint32_t frequencyHz);
 
 
+    // Se ejecuta una sola vez.
     void init();
     /**
      * @brief Cambia la frecuencia del PWM en tiempo de ejecución.
@@ -46,11 +50,11 @@ public:
      */
     void start();
 
-    using Callback = void (*)();
+//    using Callback = void (*)();
+//
+//    void setCallback(Callback callback);
 
-    void setCallback(Callback callback);
-
-    void callbackPWM();
+//    void callbackPWM();
 
     void handler();
 
@@ -81,7 +85,7 @@ private:
     volatile uint32_t ciclosPWM_ = 0;
     static SctPwm* instancia_;
     static void SCT_IRQHandler();
-    Callback callback_ = nullptr;
+//    Callback callback_ = nullptr;
 
     /**
      * @brief Recalcula y actualiza los registros MATCH y MATCHREL del SCTimer.

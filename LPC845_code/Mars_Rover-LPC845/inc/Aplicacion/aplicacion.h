@@ -34,6 +34,7 @@
     /* ###########################################
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
+	void CheckTimers();
 	void MaquinaDeEstados_General();
 //	void Reset_MdE_SerialTx();
 //	void Reset_MdE_SerialRx();
