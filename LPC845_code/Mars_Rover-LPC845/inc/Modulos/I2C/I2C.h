@@ -6,6 +6,25 @@
 
 class I2C {
 public:
+	enum I2C_MST_CLK {
+		CLK_DIV_23 = 348E3,
+		CLK_DIV_24 = 333E3,
+		CLK_DIV_25 = 320E3,
+		CLK_DIV_26 = 308E3,
+		CLK_DIV_27 = 296E3,
+		CLK_DIV_28 = 286E3,
+		CLK_DIV_29 = 276E3,
+		CLK_DIV_30 = 267E3,
+		CLK_DIV_31 = 258E3,
+		CLK_DIV_16 = 500E3,
+		CLK_DIV_17 = 471E3,
+		CLK_DIV_18 = 444E3,
+		CLK_DIV_19 = 421E3,
+		CLK_DIV_20 = 400E3,
+		CLK_DIV_21 = 381E3,
+		CLK_DIV_22 = 364E3,
+	};
+
     enum Result : int {
         OK             =  0,
         ERR_NACK_ADDR  = -1,   // el esclavo no respondio a la direccion
