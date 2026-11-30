@@ -26,6 +26,4 @@
 	#include 	"Modulos/12-USART/Uart.h"
 
 
-
-
 #endif          /* MODULOS_INCLUDEMODULOS_H_ */

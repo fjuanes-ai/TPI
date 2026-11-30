@@ -12,42 +12,43 @@
 #ifndef         DRIVERS_Ultrasonido_HC_SR04_HC_SR04_H_
     #define     DRIVERS_Ultrasonido_HC_SR04_HC_SR04_H_
 
+//	#include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 
     /* ###########################################
      * ### INCLUDES GLOBALES ###
      * ########################################### */
 	#include "Modulos/includeModulos.h"
 	#include "Drivers/C-Timer/c_timer.h"
+	#include "Sensores/Ultrasonido-HC_SR04/s_ultrasonico_plantilla.h"
 	
 
     /* ###########################################
      * ### MACROS & TIPOS DE DATOS GLOBALES ###
      * ########################################### */
-	#define		__MY_FLOAT_POS_INFINITY		0x7F800000
-	#define		__MY_FLOAT_NEG_INFINITY		0xFF800000
-	#define		__MY_DOUBLE_POS_INFINITY	0x7FF0000000000000
-	#define		__MY_DOUBLE_NEG_INFINITY	0xFFF0000000000000
-	#define		__SEQ_TRIG_STEPS			4
-	#define		__SEQ_ECHO_STEPS			4
+//	#define		__MY_FLOAT_POS_INFINITY		0x7F800000
+//	#define		__MY_FLOAT_NEG_INFINITY		0xFF800000
+//	#define		__MY_DOUBLE_POS_INFINITY	0x7FF0000000000000
+//	#define		__MY_DOUBLE_NEG_INFINITY	0xFFF0000000000000
+	#define 	__TX_BYTES_SIZE 			4
 
 
     /* ###########################################
      * ### VARIABLES GLOBALES PÚBLICAS ###
      * ########################################### */
-    //
+	//
 
 
     /* ###########################################
      * ### PROTOTIPOS DE FUNCIONES PÚBLICAS ###
      * ########################################### */
-    //
+	//
 
 
     /* ###########################################
      * ### DEFINICIONES DE CLASES ###
      * ########################################### */
 
-	class Ultrasonido : protected PerifericoTemporizado {
+	class Us_HC_SR04 : protected PerifericoTemporizado, public Ultrasonido {
 		// # Tipos de datos #
 		public:
 			typedef enum HC_SR04_TimeValues_microSeconds_e {
@@ -57,53 +58,78 @@
 			} HC_SR04_TimeValues_microSeconds_t;
 
 			typedef enum HC_SR04_DistanceValues_millimeters_e {
-							DISTANCE_MIN		 =	20,
-							DISTANCE_MAX		 =	4000,
-							DISTANCE_NO_OBSTACLE =  __MY_DOUBLE_POS_INFINITY
+				DISTANCE_MIN		 	=	20,
+				DISTANCE_MAX		 	=	4000,
+				DISTANCE_NO_OBSTACLE  	=  	0,
+				DISTANCE_OUT_OF_RANGE 	=  	-1
 			} HC_SR04_DistanceValues_millimeters_t;
 
-
-		// # Variables #
 		private:
-//			GPIO 		__trigHW;	// PINES en HARDWARE de Trigger + Echo.
-//			Intext 		__echoHW;
-			uint8_t		__pulseSent;
-			uint8_t		__ticksCount_microSeconds;
-			uint16_t	__ticksUpdateCount;
-			void		(*__SecuenciaTRIGcallback[__SEQ_TRIG_STEPS])(void);
-			uint8_t		__TRIGsequenceStep_callback;
-			void		(*__SecuenciaECHOcallback[__SEQ_ECHO_STEPS])(void);
-			uint8_t		__ECHOsequenceStep_callback;
+			// # Unión entre datos para transmisión #
+			typedef union SERIAL_PROTOCOL_DATA_u {
+				uint16_t	dataInput;
+				uint8_t	 	dataOutput[2];
+			} SERIAL_PROTOCOL_DATA_t;
 
-			CTimer		*__CTimerFeatures;
-			uint8_t		__MATchannelTRIG;
-			uint8_t		__CAPchannelECHO;
 
-			typedef enum pulse_e {
-				N_PULSE	= 0,
-				Y_PULSE	= 1
-			} pulse_t;
-
+		// ### Variables ###
 		public:
-			double		__distance_millimeters;
-//			uint32_t	__distance_millimeters;
+			uint16_t		__distance_millimeters;
+
+		private:
+			uint16_t		__ticksUpdateCount;
+
+			// ## MAT = TRIG ##
+			uint8_t			__MATchannelTRIG;
+			const uint8_t	__MATchannelPWM;
+
+			uint32_t		__PWM_totalPeriod;
+			uint32_t		__PWM_onPeriod;
+
+			// ## CAP = ECHO ##
+			uint8_t			__CAPchannelECHO_risingEdge;
+			uint8_t			__CAPchannelECHO_fallingEdge;
+			uint32_t		__initialCAPvalue;
+			uint32_t		__finalCAPvalue;
+
+			uint16_t		__measuredTime_microSec;
+
+			CTimer		   *__CTimerFeatures;
+
+			// ## Datos seriales (UART) ##
+			uint8_t 		__datosTx[__TX_BYTES_SIZE];
 
 
-		// # Métodos #
+		// ### Métodos ###
 		public:
-						Ultrasonido( uint8_t portTrig, uint8_t pinTrig,
-									 uint8_t portEcho, uint8_t pinEcho,
-									 CTimer *inputCTimerObject = nullptr );
-//			void 		Trig_Pulse();
-//			void 		Check_Echo();
-//			void 		Stop_Trig_Pulse();
-			uint32_t 	Measure_Time();
-//			uint32_t 	Time_microSec_to_Distance_millimeters( uint32_t inputTime_microSec );
-			void 		Time_microSec_to_Distance_millimeters();
-			void 		Set_TRIG_Callback_Sequence( void (*inputCallback)(void) );
-			void 		Set_ECHO_Callback_Sequence( void (*inputCallback)(void) );
+			// ## Constructor ##
+						Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
+									uint8_t portEcho, uint8_t pinEcho,
+									const char inputTrama[] = "[]",
+									CTimer *inputCTimerObject = nullptr );
+
+			// ## Sensado de datos ##
+			void		CAP_Save_Rising_Edge_Value();
+			void		CAP_Save_Falling_Edge_Value();
+
+			// ## Guardado de datos sensados ##
+			void 		Measure_Time();
+			void 		Save_Distance_millimeters_from_Time_microSec();
 			void		HandlerDelPeriferico();
 //						~Ultrasonido();
+
+		private:
+			// ## Configuración TRIG/ECHO ##
+			void		Config_TRIG( uint8_t portTrig, uint8_t pinTrig );
+			void		Config_ECHO( uint8_t portEcho, uint8_t pinEcho );
+
+			// ## Envío de datos por UART ##
+			void 		ArmadoDeTrama( const char inputTrama[] );
+			void 		GuardarDatosSerial();
+			void		EnvioDeDatos_UART();
+
+			// ## DEBUG ##
+			void  		Debug_HC_SR04();
 	};
 
 

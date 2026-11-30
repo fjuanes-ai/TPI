@@ -25,11 +25,8 @@
 /* ###########################################
  * ### MACROS & TIPOS DE DATOS PRIVADOS ###
  * ########################################### */
-
-#define __SYSCON_PRESETCTRL1_FRG0_MASK		( (0x01 << 3) )
-#define __SYSCON_PRESETCTRL1_FRG1_MASK		( (0x01 << 4) )
-#define	__SYSCON_SYSAHBCLKCTRL0_SWM_MASK	( (0x01 << 7)  )
-#define	__CTIMER0_SYSCON_MASK				( (0x01 << 25) )
+#define __SYSCON_PRESETCTRL1_FRG0_MASK		(0x01 << 3)
+#define __SYSCON_PRESETCTRL1_FRG1_MASK		(0x01 << 4)
 #define	__CTIMER0_CCR_CHANNELS_OFFSET	3
 #define	__CTIMER0_MCR_CHANNELS_OFFSET	3
 #define __CTIMER0_MCR_MR0RL_OFFSET   	24
@@ -72,37 +69,41 @@ CTimer::MAT_data_t  CTimer::__MAT[__CTimer_MAX_MR] = {
 	{	// # Channel 0 #
 		.port = -1,
 		.pin = -1,
-		.period = 0,
-		.EMRx = &(CTIMER->EMR),
-		.MCRx = &(CTIMER->MCR),
-		.MRx = CTIMER->MR,
+		.totalPeriod = 0,
+//		.EMRx = &(CTIMER->EMR),
+//		.MCRx = &(CTIMER->MCR),
+//		.MRx = CTIMER->MR,
+		.isPWM = false,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.period = 0,
-		.EMRx = &(CTIMER->EMR) + 1,
-		.MCRx = &(CTIMER->MCR) + 1,
-		.MRx = CTIMER->MR + 1,
+		.totalPeriod = 0,
+//		.EMRx = &(CTIMER->EMR) + 1,
+//		.MCRx = &(CTIMER->MCR) + 1,
+//		.MRx = CTIMER->MR + 1,
+		.isPWM = false,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.period = 0,
-		.EMRx = &(CTIMER->EMR) + 2,
-		.MCRx = &(CTIMER->MCR) + 2,
-		.MRx = CTIMER->MR + 2,
+		.totalPeriod = 0,
+//		.EMRx = &(CTIMER->EMR) + 2,
+//		.MCRx = &(CTIMER->MCR) + 2,
+//		.MRx = CTIMER->MR + 2,
+		.isPWM = false,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.period = 0,
-		.EMRx = &(CTIMER->EMR) + 3,
-		.MCRx = &(CTIMER->MCR) + 3,
-		.MRx = CTIMER->MR + 3,
+		.totalPeriod = 0,
+//		.EMRx = &(CTIMER->EMR) + 3,
+//		.MCRx = &(CTIMER->MCR) + 3,
+//		.MRx = CTIMER->MR + 3,
+		.isPWM = false,
 		.__callback = nullptr
 	}
 };
@@ -111,33 +112,33 @@ CTimer::CAP_data_t  CTimer::__CAP[__CTimer_MAX_CR] = {
 	{	// # Channel 0 #
 		.port = -1,
 		.pin = -1,
-		.CCRmode = &(CTIMER->CCR),
-		.CTCRedge = &(CTIMER->CTCR),
-		.CRx = CTIMER->CR,
+//		.CCRmode = &(CTIMER->CCR),
+//		.CTCRedge = &(CTIMER->CTCR),
+//		.CRx = CTIMER->CR,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.CCRmode = &(CTIMER->CCR) + 1,
-		.CTCRedge = &(CTIMER->CTCR) + 1,
-		.CRx = CTIMER->CR + 1,
+//		.CCRmode = &(CTIMER->CCR) + 1,
+//		.CTCRedge = &(CTIMER->CTCR) + 1,
+//		.CRx = CTIMER->CR + 1,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.CCRmode = &(CTIMER->CCR) + 2,
-		.CTCRedge = &(CTIMER->CTCR) + 2,
-		.CRx = CTIMER->CR + 2,
+//		.CCRmode = &(CTIMER->CCR) + 2,
+//		.CTCRedge = &(CTIMER->CTCR) + 2,
+//		.CRx = CTIMER->CR + 2,
 		.__callback = nullptr
 	},
 	{
 		.port = -1,
 		.pin = -1,
-		.CCRmode = &(CTIMER->CCR) + 3,
-		.CTCRedge = &(CTIMER->CTCR) + 3,
-		.CRx = CTIMER->CR + 3,
+//		.CCRmode = &(CTIMER->CCR) + 3,
+//		.CTCRedge = &(CTIMER->CTCR) + 3,
+//		.CRx = CTIMER->CR + 3,
 		.__callback = nullptr
 	},
 };
@@ -168,33 +169,40 @@ CTimer::CAP_data_t  CTimer::__CAP[__CTimer_MAX_CR] = {
  * decidir en base a esa información.
  */
 void CTIMER0_IRQHandler() {
-	uint8_t		__tempChannelRead;
+	uint8_t		__bitValueInterruption, __tempChannel;
+	uint32_t	interruptRegister_Read = CTIMER->IR;
 
 	// # MAT #
 	for ( uint8_t index = 0; index < __CTimer_MAX_MR; index++ ) {	// Separación canales.
-		__tempChannelRead = (uint8_t) ( CTIMER->IR & (0x01 << index) );
+		__bitValueInterruption = (uint8_t) ( interruptRegister_Read & (0x01 << index) );
 
-		if ( __tempChannelRead != 0x00 ) {
-			CTIMER->IR |= (0x01 << index);		// Reiniciamos el IR con un 1.
+		if ( __bitValueInterruption != 0x00 ) {
+//			interruptRegister_Read &= ~(0x01 << index);
+			interruptRegister_Read |=  (0x01 << index);		// Reiniciamos el IR con un 1.
 
-			if ( CTimer::__MAT[__tempChannelRead].__callback != nullptr )
-				CTimer::__MAT[__tempChannelRead].__callback();
+			__tempChannel = index;
+
+			if ( CTimer::__MAT[__tempChannel].__callback != nullptr )
+				CTimer::__MAT[__tempChannel].__callback();
 		}
 	}
 
 	// # CAP #
 	for ( uint8_t index = 0; index < __CTimer_MAX_CR; index++ ) {	// Separación canales.
-		__tempChannelRead = (uint8_t) ( CTIMER->IR & (0x01 << (index + __CTIMER0_IRQ_CR_OFFSET)) );
+		__bitValueInterruption = (uint8_t) ( interruptRegister_Read & (0x01 << (index + __CTIMER0_IRQ_CR_OFFSET)) );
 
-		if ( __tempChannelRead != 0x00 ) {
-			CTIMER->IR |= (0x01 << (index + __CTIMER0_IRQ_CR_OFFSET));		// Reiniciamos el IR con un 1.
+		if ( __bitValueInterruption != 0x00 ) {
+//			interruptRegister_Read &= ~(0x01 << (index + __CTIMER0_IRQ_CR_OFFSET));
+			interruptRegister_Read |=  (0x01 << (index + __CTIMER0_IRQ_CR_OFFSET));		// Reiniciamos el IR con un 1.
 
-			__tempChannelRead = __tempChannelRead >> __CTIMER0_IRQ_CR_OFFSET;
+			__tempChannel = index;
 
-			if ( CTimer::__CAP[__tempChannelRead].__callback != nullptr )
-				CTimer::__CAP[__tempChannelRead].__callback();
+			if ( CTimer::__CAP[__tempChannel].__callback != nullptr )
+				CTimer::__CAP[__tempChannel].__callback();
 		}
 	}
+
+	CTIMER->IR = interruptRegister_Read;
 }
 
 
@@ -221,7 +229,7 @@ CTimer::CTimer() {
 		__isSetup = true;
 
 		// # Habilitación del periférico C-Timer #
-		SYSCON->SYSAHBCLKCTRL0 |= (__CTIMER0_SYSCON_MASK);
+		SYSCON->SYSAHBCLKCTRL0 |= (SYSCON_SYSAHBCLKCTRL0_CTIMER_MASK);
 
 		// # Reseto del periférico "Fractional Baud Rate Generator" 0 y 1 #
 		SYSCON->PRESETCTRL1 &= (uint8_t) ~(__SYSCON_PRESETCTRL1_FRG0_MASK | __SYSCON_PRESETCTRL1_FRG1_MASK);	// Apaga.
@@ -232,6 +240,9 @@ CTimer::CTimer() {
 		// # Counter/Timer Mode (CTMODE) #
 		CTIMER->CTCR  =   0x00000000;	// Limpiamos el registro con 0s.
 
+		// ## Timer Control register (TCR) ##
+		CTIMER->TCR   =   0x00000000;	// Limpiamos el registro con 0s.
+
 		// ## Configuración de MCR/CCR (Match/Capture Control Register) ##
 		CTIMER->MCR   =   0x00;			// Limpieza del MCR y del CCR.
 		CTIMER->CCR   =   0x00;
@@ -239,11 +250,11 @@ CTimer::CTimer() {
 		// ## Habilitación del Vector de Interrupciones (NVIC) ##
 		NVIC->ISER[0] |=  (0x01 << 23);		// Se habilita la interrupción en el vector.
 
-		// ## Timer Control register (TCR) ##
-		CTIMER->TCR   =   0x00000000;	// Limpiamos el registro con 0s.
 		// # Counter enable (CEN) #
 		this->Enable_Timer_Prescale( true );
 		this->Reset_Timer_Prescale();
+
+		CTIMER0_IRQHandler();	// Limpia las banderas por ruido.
 	}
 }
 
@@ -254,7 +265,7 @@ CTimer::CTimer( uint32_t prescalerFrequency ) :
 		__isSetup = true;
 
 		// # Habilitación del periférico C-Timer #
-		SYSCON->SYSAHBCLKCTRL0 |= (__CTIMER0_SYSCON_MASK);
+		SYSCON->SYSAHBCLKCTRL0 |= (SYSCON_SYSAHBCLKCTRL0_CTIMER_MASK);
 
 		// # Reseto del periférico "Fractional Baud Rate Generator" 0 y 1 #
 		SYSCON->PRESETCTRL1 &= (uint32_t) ~((0x01 << 3) | (0x01 << 4));	// Apaga.
@@ -267,9 +278,6 @@ CTimer::CTimer( uint32_t prescalerFrequency ) :
 
 		// ## Timer Control register (TCR) ##
 		CTIMER->TCR   =   0x00000000;	// Limpiamos el registro con 0s.
-		// # Counter enable (CEN) #
-		this->Enable_Timer_Prescale( true );
-		this->Reset_Timer_Prescale();
 
 		// ## Configuración de MCR/CCR (Match/Capture Control Register) ##
 		CTIMER->MCR   =   0x00;			// Limpieza del MCR y del CCR.
@@ -277,6 +285,12 @@ CTimer::CTimer( uint32_t prescalerFrequency ) :
 
 		// ## Habilitación del Vector de Interrupciones (NVIC) ##
 		NVIC->ISER[0] |=  (0x01 << 23);		// Se habilita la interrupción en el vector.
+
+		// # Counter enable (CEN) #
+		this->Enable_Timer_Prescale( true );
+		this->Reset_Timer_Prescale();
+
+		CTIMER0_IRQHandler();	// Limpia las banderas por ruido.
 	}
 }
 
@@ -293,7 +307,7 @@ CTimer::CTimer( uint32_t prescalerFrequency ) :
  * 	 							la interrupción habilitada.
  */
 void CTimer::Set_Callback( registerSelection_MAT_CAP_t registerSelection,
-						   uint8_t channel, void (* inputCallback)(void) ) {
+						   uint8_t channel, volatile void (* inputCallback)(void) ) {
 
 	switch ( registerSelection ) {
 		case MAT_REGISTER:
@@ -314,22 +328,20 @@ void CTimer::Set_Callback( registerSelection_MAT_CAP_t registerSelection,
  * \brief: 	Cambia de funcionalidad los pines seleccionados según SW
  * 			para habilitar la función de MAT.
  */
-int8_t CTimer::SwitchMatrix_Config_MAT( uint8_t inputMATport, uint8_t inputMATpin, uint8_t channel ) {
-
-	SYSCON->SYSAHBCLKCTRL0 |=  (__SYSCON_SYSAHBCLKCTRL0_SWM_MASK );	// Habilitación del SW.
+int8_t CTimer::SwitchMatrix_Config_MAT( uint8_t input_MATport, uint8_t input_MATpin, uint8_t channel ) {
 
 	// # Protección contra límites físicos (HW) #
 	if ( channel >= __CTimer_MAX_MR )
 		return -1;
 
-	switch ( inputMATport ) {
+	switch ( input_MATport ) {
 		case Port0:
-			if ( inputMATpin >= __LPC845_PORT0_MAX_PINS )
+			if ( input_MATpin >= __LPC845_PORT0_MAX_PINS )
 				return -1;
 		break;
 
 		case Port1:
-			if ( inputMATpin >= __LPC845_PORT1_MAX_PINS )
+			if ( input_MATpin >= __LPC845_PORT1_MAX_PINS )
 				return -1;
 		break;
 
@@ -337,22 +349,12 @@ int8_t CTimer::SwitchMatrix_Config_MAT( uint8_t inputMATport, uint8_t inputMATpi
 			return -1;
 	}
 
-	this->__MAT[channel].port = inputMATport;
-	this->__MAT[channel].pin  = inputMATpin;
+	this->__MAT[channel].port = input_MATport;
+	this->__MAT[channel].pin  = input_MATpin;
 
 	// # Habilitación de los pines MATCH #
-	if ( channel < 3 ) {
-		// Limpiamos el registro lleno de bits en 1.
-		SWM0->PINASSIGN_DATA[13] &= ~(0xFF << (__PINASSIGN13_TO_MAT_0_OFFSET * (channel + 1)));
-		SWM0->PINASSIGN_DATA[13] |=  ((inputMATport * __PINASSIGN_PORT_OFFSET + inputMATpin) << (__PINASSIGN13_TO_MAT_0_OFFSET * (channel + 1)));
-	} else {
-		// Limpiamos el registro lleno de bits en 1.
-		SWM0->PINASSIGN_DATA[14] &= ~(0xFF << (__PINASSIGN14_TO_MAT_3_OFFSET * (channel + 1)));
-		SWM0->PINASSIGN_DATA[14] |=  (inputMATport * __PINASSIGN_PORT_OFFSET + inputMATpin);
-	}
+	PINASSIGN_Config( PA_T0_MAT0 + channel, input_MATport, input_MATpin );
 
-
-	SYSCON->SYSAHBCLKCTRL0 &= ~(__SYSCON_SYSAHBCLKCTRL0_SWM_MASK );	// Deshabilitación del SW.
 	return 0;
 }
 
@@ -363,22 +365,22 @@ int8_t CTimer::SwitchMatrix_Config_MAT( uint8_t inputMATport, uint8_t inputMATpi
  * \brief: 	Cambia de funcionalidad los pines seleccionados según SW
  * 			para habilitar la función de CAP.
  */
-int8_t CTimer::SwitchMatrix_Config_CAP( uint8_t inputCAPport, uint8_t inputCAPpin, uint8_t channel ) {
+int8_t CTimer::SwitchMatrix_Config_CAP( uint8_t input_CAPport, uint8_t input_CAPpin, uint8_t channel ) {
 
-	SYSCON->SYSAHBCLKCTRL0 |=  (__SYSCON_SYSAHBCLKCTRL0_SWM_MASK );	// Habilitación del SW.
+//	SYSCON->SYSAHBCLKCTRL0 |=  (__SYSCON_SYSAHBCLKCTRL0_SWM_MASK );	// Habilitación del SW.
 
 	// # Protección contra límites físicos (HW) #
 	if ( channel >= __CTimer_MAX_CR - 1 )	// 1 CANAL MENOS DISPONIBLE POR HW.
 		return -1;
 
-	switch ( inputCAPport ) {
+	switch ( input_CAPport ) {
 		case Port0:
-			if ( inputCAPpin >= __LPC845_PORT0_MAX_PINS )
+			if ( input_CAPpin >= __LPC845_PORT0_MAX_PINS )
 				return -1;
 		break;
 
 		case Port1:
-			if ( inputCAPpin >= __LPC845_PORT1_MAX_PINS )
+			if ( input_CAPpin >= __LPC845_PORT1_MAX_PINS )
 				return -1;
 		break;
 
@@ -386,43 +388,132 @@ int8_t CTimer::SwitchMatrix_Config_CAP( uint8_t inputCAPport, uint8_t inputCAPpi
 			return -1;
 	}
 
-	this->__CAP[channel].port = inputCAPport;
-	this->__CAP[channel].pin  = inputCAPpin;
+	this->__CAP[channel].port = input_CAPport;
+	this->__CAP[channel].pin  = input_CAPpin;
+
 
 	// # Habilitación de los pines CAP #
-	// Limpiamos el registro lleno de bits en 1.
-	SWM0->PINASSIGN_DATA[14] &= ~(0xFF << (__PINASSIGN14_TO_CAP_0_OFFSET * (channel + 1)));
-	SWM0->PINASSIGN_DATA[14] |=  ((inputCAPport * __PINASSIGN_PORT_OFFSET + inputCAPpin) << (__PINASSIGN14_TO_CAP_0_OFFSET * (channel + 1)));
+	PINASSIGN_Config( PA_T0_CAP0 + channel, input_CAPport, input_CAPpin );
 
 
-	SYSCON->SYSAHBCLKCTRL0 &= ~(__SYSCON_SYSAHBCLKCTRL0_SWM_MASK );	// Deshabilitación del SW.
+	// ## EXTRA ##
+	// # Configuración de IOCON #
+	IOCON_Config_PIO( input_CAPport, input_CAPpin, 0xFFFFFFFF, false );
+	IOCON_Config_PIO( input_CAPport, input_CAPpin, __IOCON_MODE_PULL_DOWN_MASK, true );
+	IOCON_Config_PIO( input_CAPport, input_CAPpin, __IOCON_HYS_MASK, true );
+
 	return 0;
-}
-
-
-/*********************************************
- * Config_PWM
- *********************************************
- * \brief: 	Configura los pines de PWM.
- *
- * \input:
- * 	 \--->	A:	A
- */
-void CTimer::Config_PWM( uint8_t inputMATport, uint8_t inputMATpin, uint8_t channel, uint32_t valuePWM ) {
-
 }
 
 
 /*********************************************
  * Set_PWM_MAT_channel
  *********************************************
- * \brief: 	Configura el canal MAT utilizado para PWM (
+ * \brief: 	Configura el canal MAT utilizado para PWM.
+ * 			Aquel que sea PWM es manejado según reglas de PWM (duty cycle).
+ * 			El que maneje el período NO TIENE que ser configurado como PWM.
  *
  * \input:
- * 	 \--->	A:	A
+ * 	 \--->	channel:		Canal MAT (0 ~ 3).
+ * 	 \--->	enable:			Booleano para habilitar o deshabilitar la funcionalidad PWM del canal.
  */
-void CTimer::Set_PWM_MAT_channel( uint8_t inputMATport, uint8_t inputMATpin, uint8_t channel, bool enable ) {
+void CTimer::Set_PWM_MAT_channel( uint8_t channel, bool enable ) {
+	// # Protección contra límites físicos (HW) #
+	if ( channel >= __CTimer_MAX_MR )
+		return;
 
+	if ( enable ) {
+		CTIMER->PWMC |=   0x01 << channel;
+		this->__MAT[channel].isPWM = true;
+	} else {
+		CTIMER->PWMC &= ~(0x01 << channel);
+		this->__MAT[channel].isPWM = false;
+	}
+}
+
+
+/*********************************************
+ * Set_PWM_totalPeriod
+ *********************************************
+ * \brief: 	Establece el período total para los canales PWM.
+ *
+ * \input:
+ * 	 \--->	totalPeriod:			Período total de la señal.
+ */
+void CTimer::Set_PWM_totalPeriod( uint8_t channel, uint32_t totalPeriod ) {
+	if ( channel >= __CTimer_MAX_MR )
+		return;
+
+	this->SetMATxValue( channel, totalPeriod );
+}
+// # Sobrecarga ASUMIENDO que todos los canales menos 1 son PWM #
+void CTimer::Set_PWM_totalPeriod( uint32_t totalPeriod ) {
+	uint8_t 	temp_channelPWM;
+
+	// Busca automáticamente el canal seteado como PWM.
+	// Este establece el período total de la señal.
+	for ( uint8_t index = 0; index < __CTimer_MAX_MR; ++index ) {
+		if ( this->__MAT[index].isPWM == false ) {
+			temp_channelPWM = index;
+			break;
+		}
+	}
+
+
+	this->SetMATxValue( temp_channelPWM, totalPeriod );
+}
+
+
+/*********************************************
+ * Set_PWM_onPeriod
+ *********************************************
+ * \brief: 	Carga el valor de período en alto del canal PWM.
+ *
+ * \input:
+ * 	 \--->	channel:		Canal MAT a meterle dicho período.
+ * 	 \--->	onPeriod:		Período del ciclo de trabajo (en alto).
+ */
+void CTimer::Set_PWM_onPeriod( uint8_t channel, uint8_t totalPeriod_channel, uint32_t onPeriod ) {
+	uint32_t 	temp_totalPeriodValue;
+
+	if ( (channel >= __CTimer_MAX_MR) || (totalPeriod_channel >= __CTimer_MAX_MR) )
+		return;
+
+	temp_totalPeriodValue = this->__MAT[totalPeriod_channel].totalPeriod;
+
+	if( temp_totalPeriodValue - onPeriod < 0 )
+		return;		// < ERROR >
+
+	// Por regla de PWM del CTimer, el canal empieza en 0
+	// y cambia a 1 cuando TC = MATx.
+	// Cargándolo con la diferencia de períodos, invertimos el comportamiento,
+	// obteniendo la señal deseada.
+	this->SetMATxValue( channel, temp_totalPeriodValue - onPeriod );
+}
+// # Sobrecarga ASUMIENDO que todos los canales MAT menos uno están como PWM #
+void CTimer::Set_PWM_onPeriod( uint8_t channel, uint32_t onPeriod ) {
+	uint32_t 	temp_totalPeriodValue;
+
+	if ( channel >= __CTimer_MAX_MR )
+		return;
+
+	// Busca automáticamente el canal seteado como PWM.
+	// Este establece el período total de la señal.
+	for ( uint8_t index = 0; index < __CTimer_MAX_MR; ++index ) {
+		if ( this->__MAT[index].isPWM == false ) {
+			temp_totalPeriodValue = this->__MAT[index].totalPeriod;
+			break;
+		}
+	}
+
+	if( temp_totalPeriodValue - onPeriod < 0 )
+		return;		// < ERROR >
+
+	// Por regla de PWM del CTimer, el canal empieza en 0
+	// y cambia a 1 cuando TC = MATx.
+	// Cargándolo con la diferencia de períodos, invertimos el comportamiento,
+	// obteniendo la señal deseada.
+	this->SetMATxValue( channel, temp_totalPeriodValue - onPeriod );
 }
 
 
@@ -472,11 +563,14 @@ int8_t CTimer::Get_available_CAP_channel() {
  * \brief: 	Habilita o deshabilita el Timer y el Prescale.
  *
  * \input:
- * 	 \--->	inputEnableValue:	Valor para habilitar o deshabilitar
+ * 	 \--->	input_EnableValue:	Valor para habilitar o deshabilitar
  * 	 							el TC y el PC.
  */
-void CTimer::Enable_Timer_Prescale( bool inputEnableValue ) {
-	CTIMER->TCR |= inputEnableValue << __CTIMER0_TCR_CEN_OFFSET;
+void CTimer::Enable_Timer_Prescale( bool input_EnableValue ) {
+	if ( input_EnableValue )
+		CTIMER->TCR |=   0x01 << __CTIMER0_TCR_CEN_OFFSET;
+	else
+		CTIMER->TCR &= ~(0x01 << __CTIMER0_TCR_CEN_OFFSET);
 }
 
 
@@ -501,27 +595,33 @@ void CTimer::Reset_Timer_Prescale() {
  * \input:
  * 	 \--->	inputPort_CAP:				Puerto para el CAP.
  * 	 \--->	inputPin_CAP:				Pin para el CAP.
- * 	 \--->	inputMode:					Modo del CTCR (Timer, Counter Rising,
+ * 	 \--->	input_CTCRmode:				Modo del CTCR (Timer, Counter Rising,
  * 	 |									Counter Falling, Counter Double Edge).
  * 	 \--->	clearTCwithCaptureEdge:		Booleano para limpiar o no el valor de
  * 	 |									TC y PR en evento de CAPx.
- * 	 \--->	inputEdge:					Evento elegido para el CAPx.
+ * 	 \--->	input_Edge:					Evento elegido para el CAPx.
  */
-void CTimer::Config_CountControlRegister( uint8_t					inputCAPchannel,
-										  CTCR_TimerCounter_Mode_t 	inputMode,
+void CTimer::Config_CountControlRegister( uint8_t					input_CAPchannel,
+										  CTCR_TimerCounter_Mode_t 	input_CTCRmode,
 									      bool 						clearTCwithCaptureEdge,
-									      CTCR_Edge_t 				inputEdge ) {
+									      CTCR_Edge_t 				input_Edge ) {
 
 //	CTIMER->CTCR &= ~(0x01);		// Timer Mode.
-	CTIMER->CTCR |=    inputMode;
+	CTIMER->CTCR |=    input_CTCRmode;
 
 	// # Reset (ENCC) #
 //	CTIMER->CTCR |=  (0x01 << 4);	// Habilitamos el reset por Capture Input x.
-	CTIMER->CTCR |=   (clearTCwithCaptureEdge << __CTIMER0_CTCR_ENCC_OFFSET);
+	if ( clearTCwithCaptureEdge )
+		CTIMER->CTCR |=   (0x01 << __CTIMER0_CTCR_ENCC_OFFSET);
+	else
+		CTIMER->CTCR &=  ~(0x01 << __CTIMER0_CTCR_ENCC_OFFSET);
 
 	// # Reset (SELCC) #
 //	CTIMER->CTCR &= ~(0x07 << 5);	// El reset es por Capture Input 0, rising edge.
-	CTIMER->CTCR &= ~((__CTIMER0_CTCR_CHANNELS_OFFSET * inputCAPchannel + inputEdge)
+	// # Limpieza del registro #
+	CTIMER->CTCR &= ~((0x7) << __CTIMER0_CTCR_SELCC_OFFSET);
+
+	CTIMER->CTCR |=  ((__CTIMER0_CTCR_CHANNELS_OFFSET * input_CAPchannel + input_Edge)
 						<< __CTIMER0_CTCR_SELCC_OFFSET);
 	// \--> Esto se hace así para que, cuando se detecte una subida
 	//		por el pin de ECHO, reinicie la cuenta.
@@ -538,75 +638,86 @@ void CTimer::Config_CountControlRegister( uint8_t					inputCAPchannel,
  */
 void CTimer::Config_PrescalerFrequency( uint32_t prescalerFrequency ) {
 
-	__ticksFrequency = prescalerFrequency;
+	if ( prescalerFrequency == 0 )
+		return;
+	else {
+		__ticksFrequency = prescalerFrequency;
 
-	CTIMER->PR 	  	 =   FREQ_CLOCK / __ticksFrequency - 1;
-	// Cada 30 ciclos del APB (FRO = 30 M Hz), se incrementa en 1 el TC.
-	// Con este método, 1 tick = 1 us = 1 x 10^(-6)s.
+		CTIMER->PR 	  	 =   FREQ_CLOCK / __ticksFrequency - 1;
+	//	CTIMER->PR 	  	 =   FREQ_CLOCK / __ticksFrequency;
+		// Cada 30 ciclos del APB (FRO = 30 M Hz), se incrementa en 1 el TC.
+		// Con este método, 1 tick = 1 us = 1 x 10^(-6)s.
+	}
 }
 
 
 
 /*********************************************
- * Config_ExternalMatchOutput
+ * Config_ExternalMatchRegister
  *********************************************
  * \brief: 	Configura la funcionalidad de los pines
  * 			de External Match, de a 1 modo a la vez.
  *
  * \input:
- * 	 \--->	inputMatchDemeanor:		Comportamiento del EMx elegido.
+ * 	 \--->	input_ExternalMatchDemeanor:		Comportamiento del EMx elegido.
  */
-//void CTimer::Config_ExternalMatchOutput( uint8_t inputMATchannel, EMR_Mode_t inputMatchDemeanor ) {
-void CTimer::Config_ExternalMatchOutput( uint8_t inputMATchannel, uint32_t inputMatchDemeanor ) {
-	CTIMER->EMR |= (uint32_t) ( inputMatchDemeanor << ((uint32_t) (__CTIMER0_EMR_EMC0_OFFSET + (__CTIMER0_EMR_CHANNELS_OFFSET * inputMATchannel))) );
+void CTimer::Config_ExternalMatchRegister( uint8_t input_MATchannel, EMR_Demeanor_t input_ExternalMatchDemeanor ) {
+	// # Limpieza del registro #
+	CTIMER->EMR &= (uint32_t) ~( 0x03 << ((uint32_t) (__CTIMER0_EMR_EMC0_OFFSET + (__CTIMER0_EMR_CHANNELS_OFFSET * input_MATchannel))) );
 
-//	CTIMER->EMR = 0x0;
-	// TODO: perder la cabeza en por qué corno no pone el valor que debería de poner.
-//	CTIMER->EMR = (uint32_t) 3 << 4;
+	CTIMER->EMR |= (uint32_t) ( input_ExternalMatchDemeanor << ((uint32_t) (__CTIMER0_EMR_EMC0_OFFSET + (__CTIMER0_EMR_CHANNELS_OFFSET * input_MATchannel))) );
 }
 
 
 /*********************************************
- * Config_MatchOutput
+ * Config_MatchControlRegister
  *********************************************
  * \brief: 	Configura el comportamiento de
  * 			los Match Output, de a 1 modo a la vez.
  *
  * \input:
- * 	 \--->	inputMCRmode:		Modo del MCR (0 ~ 3).
+ * 	 \--->	input_MATchannel:	Canal MAT.
+ * 	 \--->	input_MCRmode:		Modo del MCR (0 ~ 3).
  * 	 \--->	bitValueMCR:		Valor binario para habilitar o deshabilitar
  * 	 							la función elegida.
- * 	 \--->	microSecondsMATCH:	Período configurado del registro MATx.
+ * 	 \--->	reloadWithMatchShadow:	Booleano para habilitar o deshabilitar el MATCH SHADOW.
  */
-void CTimer::Config_MatchOutput( uint8_t		inputMATchannel,
-		  	  	  	  	  	  	 MCRtriggers_t 	inputMCRmode,
-								 bool			bitValueMCR,
-								 bool			reloadWithMatchShadow,
-								 uint32_t 		microSecondsMATCH ) {
+void CTimer::Config_MatchControlRegister( uint8_t		input_MATchannel,
+		  	  	  	  	  	  	 MCRtriggers_t 	input_MCRmode,
+								 bool			bitValueMCR ) {
 	// # Protección contra límites físicos (HW) #
-	if ( inputMATchannel >= __CTimer_MAX_MR ) {
+	if ( input_MATchannel >= __CTimer_MAX_MR ) {
 		return;
 	}
 
 	// # Limpieza del registro #
-	CTIMER->MCR &= ~(0x01 << (__CTIMER0_MCR_CHANNELS_OFFSET * inputMATchannel + inputMCRmode));
+	CTIMER->MCR &= ~(0x01 << (__CTIMER0_MCR_CHANNELS_OFFSET * input_MATchannel + input_MCRmode));
 
 	// # Configuración de comportamiento de MATx #
-	CTIMER->MCR |=   bitValueMCR << (__CTIMER0_MCR_CHANNELS_OFFSET * inputMATchannel + inputMCRmode);
-
-	// # Asignación del tiempo deseado para el MATCH en microsegundos (x 10^(-6)) #
 	if ( bitValueMCR )
-		this->SetMATxValue(inputMATchannel, microSecondsMATCH);
-
-	if ( reloadWithMatchShadow )
-		CTIMER->MCR |=   0x01 << __CTIMER0_MCR_MR0RL_OFFSET;
+		CTIMER->MCR |=   0x01 << (__CTIMER0_MCR_CHANNELS_OFFSET * input_MATchannel + input_MCRmode);
 	else
-		CTIMER->MCR &= ~(0x01 << __CTIMER0_MCR_MR0RL_OFFSET);
+		CTIMER->MCR &= ~(0x01 << (__CTIMER0_MCR_CHANNELS_OFFSET * input_MATchannel + input_MCRmode));
 }
 
 
+
+void CTimer::Config_MatchShadow( uint8_t		input_MATchannel,
+								 bool			reloadWithMatchShadow ) {
+	// # Protección contra límites físicos (HW) #
+	if ( input_MATchannel >= __CTimer_MAX_MR ) {
+		return;
+	}
+
+	if ( reloadWithMatchShadow ) {
+		CTIMER->MCR |=   0x01 << (__CTIMER0_MCR_MR0RL_OFFSET + input_MATchannel);
+	} else {
+		CTIMER->MCR &= ~(0x01 << (__CTIMER0_MCR_MR0RL_OFFSET + input_MATchannel));
+	}
+}
+
 /*********************************************
- * Config_CaptureInput
+ * Config_CaptureControlRegister
  *********************************************
  * \brief: 	Configura el comportamiento de
  * 			los Capture Input, de a 1 modo a la vez.
@@ -616,21 +727,24 @@ void CTimer::Config_MatchOutput( uint8_t		inputMATchannel,
  * 	 \--->	bitValueCCR:		Valor binario para habilitar o deshabilitar
  * 	 							la función elegida.
  */
-int8_t CTimer::Config_CaptureInput( uint8_t			inputCAPchannel,
+void CTimer::Config_CaptureControlRegister( uint8_t			input_CAPchannel,
 	  	  	  	 	 	 	 	  	CCRtriggers_t 	inputCCRmode,
 									bool 			bitValueCCR ) {
 	// # Protección contra límites físicos (HW) #
-	if ( inputCAPchannel >= __CTimer_MAX_CR - 1 ) {		// 1 CANAL MENOS DISPONIBLE POR HW.
-		return -1;
+	if ( input_CAPchannel >= __CTimer_MAX_CR - 1 ) {		// 1 CANAL MENOS DISPONIBLE POR HW.
+		return;
 	}
 
 	// # Limpieza del registro #
-	CTIMER->CCR &= ~(0x01 << (__CTIMER0_CCR_CHANNELS_OFFSET * inputCAPchannel + inputCCRmode));
+	CTIMER->CCR &= ~(0x01 << (__CTIMER0_CCR_CHANNELS_OFFSET * input_CAPchannel + inputCCRmode));
 
 	// # Configuración de comportamiento de CAPx #
-	CTIMER->CCR |=  bitValueCCR << (__CTIMER0_CCR_CHANNELS_OFFSET * inputCAPchannel + inputCCRmode);
+	if ( bitValueCCR )
+		CTIMER->CCR |=   0x01 << (__CTIMER0_CCR_CHANNELS_OFFSET * input_CAPchannel + inputCCRmode);
+	else
+		CTIMER->CCR &= ~(0x01 << (__CTIMER0_CCR_CHANNELS_OFFSET * input_CAPchannel + inputCCRmode));
 
-	return inputCAPchannel;
+//	return input_CAPchannel;
 }
 
 
@@ -639,7 +753,7 @@ int8_t CTimer::Config_CaptureInput( uint8_t			inputCAPchannel,
  *********************************************
  * \brief: 	Devuelve el valor de CAPx pedido.
  */
-__I uint32_t CTimer::GetCAPxValue( uint8_t channel ) const {
+uint32_t CTimer::GetCAPxValue( uint8_t channel ) const {
 	return CTIMER->CR[channel];
 }
 
@@ -649,8 +763,21 @@ __I uint32_t CTimer::GetCAPxValue( uint8_t channel ) const {
  *********************************************
  * \brief: 	Escribe el valor de MATx elegido.
  */
-void CTimer::SetMATxValue( uint8_t channel, uint32_t	inputMATvalue ) {
-	CTIMER->MR[channel] = inputMATvalue;
+void CTimer::SetMATxValue( uint8_t channel, uint32_t input_MATvalue ) {
+//	CTIMER->MR[channel] = input_MATvalue - 1;
+	this->__MAT[channel].totalPeriod = input_MATvalue;
+	CTIMER->MR[channel] = input_MATvalue;
+}
+
+
+/*********************************************
+ * SetMSRxValue
+ *********************************************
+ * \brief: 	Escribe el valor de MSRx elegido (Match Shadow).
+ */
+void CTimer::SetMSRxValue( uint8_t channel, uint32_t input_MSRvalue ) {
+//	CTIMER->MSR[channel] = input_MSRvalue - 1;
+	CTIMER->MSR[channel] = input_MSRvalue;
 }
 
 

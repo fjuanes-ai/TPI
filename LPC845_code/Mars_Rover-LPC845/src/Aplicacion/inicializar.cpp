@@ -18,7 +18,6 @@
 /* ###########################################
  * ### MACROS & TIPOS DE DATOS PRIVADOS ###
  * ########################################### */
-
 #define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)
 
 /***************************
@@ -51,8 +50,9 @@
  * ### VARIABLES GLOBALES PRIVADAS ###
  * ########################################### */
 CTimer ctimerObject( __CTIMER_PRESCALER_FREQ );
-Ultrasonido sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
+Us_HC_SR04 sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
 						   __HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
+						   "[]",
 						   &ctimerObject );
 Uart serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
 				__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
@@ -83,11 +83,7 @@ GPIO lpcLED( GPIO::puertos_e::PORT1, 1, GPIO::direccion_e::SALIDA, GPIO::activid
  * Configura el modo de funcionamiento de la interrupción externa.
  */
 void Inicializar() {
-	// # Timers #
+//	 ### Systick ###
 	SysTick_Config( 1 );
 }
-
-
-
-
 

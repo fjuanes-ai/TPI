@@ -5,7 +5,7 @@
  *
  * @brief           TPO. Integración de módulos.
  *
- * @author          Francisco Juanes
+ * @author			Francisco Juanes
  * 					Mateo Román
  * 					Iván Yopolo
  *
