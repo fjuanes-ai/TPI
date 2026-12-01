@@ -1,9 +1,24 @@
 #include "sensores.h"
 #include <WiFi.h>
 
-#define LPC_RX_PIN 14
-#define LPC_TX_PIN 15
-#define TRAMA_TAM 7
+#define ESP_RX_PIN 14
+#define ESP_TX_PIN 15
+//#define TRAMA_TAM 7	//old
+#define TRAMA_TAM 30
+#define BAUDRATE_UART 9600
+
+/* Tipo de trama:
+ * [u=123,ax=456,ay=789,az=123]
+ * Donde el primer valor es distancia del sensor ultrasónico en mm,
+ * y los siguientes 3 son aceleración en X-Y-Z en m/s^2.
+ * Se transmiten datos binarios.
+ */
+
+typedef enum trama_e {
+	INICIO_TRAMA = '[',
+	FIN_TRAMA = ']'
+} trama_t;
+
 static const uint16_t TCP_PORT = 3333;
 
 static HardwareSerial LPCSerial(2);
@@ -12,45 +27,48 @@ static WiFiClient tcpClient;
 static char tramaBuffer[TRAMA_TAM];
 static uint8_t tramaIndex = 0;
 
-static bool leerLineaUART(int16_t *outAc, uint16_t *outUs, uint8_t *outM)
+static bool leerLineaUART( uint16_t *outUltrasonido, float *outAcelerometroX, float *outAcelerometroY, float *outAcelerometroZ )
 {
-    uint8_t c, acAlto, acBajo, UsAlto, usBajo;
+    uint8_t 	c; 
+    uint16_t 	distancia;
+    float 		aceleracion_x; 
+    float 		aceleracion_y; 
+    float 		aceleracion_z; 
+    //uint8_t ay_B0, ay_B1; 
 
-    while (LPCSerial.available() > 0)
-    {
+    while (LPCSerial.available() > 0) {
         c = LPCSerial.read();
 
-        if (tramaIndex == 0)
-        {
-            if (c == '$') tramaBuffer[tramaIndex++] = c;
-        }else
-            {
+        if (tramaIndex == 0) {
+            if (c == trama_t::INICIO_TRAMA) 
                 tramaBuffer[tramaIndex++] = c;
-                if (tramaIndex == TRAMA_TAM)
-                {
-                    tramaIndex = 0;
-                    if (tramaBuffer[6] == '%')
-                    {
-                        acAlto = tramaBuffer[1];
-                        acBajo = tramaBuffer[2];
-                        usAlto = tramaBuffer[3];
-                        usBajo = tramaBuffer[4];
+        } else {
+			tramaBuffer[tramaIndex++] = c;
+			
+			if (tramaIndex == TRAMA_TAM) {
+				tramaIndex = 0;
+				if (tramaBuffer[6] == trama_t::FIN_TRAMA) {
+					distancia  	= ((uint16_t)tramaBuffer[4] << 8) | tramaBuffer[3];
+					aceleracion_x = (float)( ((uint32_t)tramaBuffer[12] << 3*8) | ((uint32_t)tramaBuffer[11] << 2*8) | ((uint32_t)tramaBuffer[10] << 8) | (uint32_t)tramaBuffer[9] );
+					aceleracion_y = (float)( ((uint32_t)tramaBuffer[20] << 3*8) | ((uint32_t)tramaBuffer[19] << 2*8) | ((uint32_t)tramaBuffer[18] << 8) | (uint32_t)tramaBuffer[17] );
+					aceleracion_z = (float)( ((uint32_t)tramaBuffer[28] << 3*8) | ((uint32_t)tramaBuffer[27] << 2*8) | ((uint32_t)tramaBuffer[26] << 8) | (uint32_t)tramaBuffer[25] );
 
-                        *outAc = (int16_t)(((uint16_t)acAlto << 8) | acBajo);
-                        *outUs = ((uint16_t)usAlto << 8) | usBajo;
-                        *outM  = tramaBuffer[5];
-                        return true;
-                    }
-                }
-            }
+					*outUltrasonido = distancia;
+					*outAcelerometroX = aceleracion_x;
+					*outAcelerometroY = aceleracion_y;
+					*outAcelerometroZ = aceleracion_z;
+					return true;
+				}
+			}
+		}		
     }
     return false;
 }
 
 void iniciarSensorUART()
 {
-    pinMode(LPC_RX_PIN, INPUT_PULLUP);   /* evita ruido cuando no hay nada conectado */
-    LPCSerial.begin(115200, SERIAL_8N1, LPC_RX_PIN, LPC_TX_PIN);
+    pinMode(ESP_RX_PIN, INPUT_PULLUP);   /* evita ruido cuando no hay nada conectado */
+    LPCSerial.begin(BAUDRATE_UART, SERIAL_8N1, ESP_RX_PIN, ESP_TX_PIN);
     tcpServer.begin();
     tcpServer.setNoDelay(true);
 }
@@ -58,21 +76,25 @@ void iniciarSensorUART()
 void procesarSensoresUART()
 {
     char json[80];
-    uint8_t motor; uint16_t ultra; int16_t accel;
+    uint16_t ultrasonido; 
+    float acelerometro_x;
+    float acelerometro_y;
+    float acelerometro_z;
 
-    if (tcpServer.hasClient())
-    {
-        if (!tcpClient || !tcpClient.connected())
-        {
+    if (tcpServer.hasClient()) {
+        if (!tcpClient || !tcpClient.connected()) {
             tcpClient = tcpServer.accept();
             tcpClient.setNoDelay(true);
             Serial.println("[TCP] Cliente Qt conectado");
         }
     }
 
-    if (leerLineaUART(&accel, &ultra, &motor))
-    {
-        snprintf(json, sizeof(json), "{\"accel\":%d,\"ultra\":%d,\"motor\":%d}\n", accel, ultra, motor);
+    if (leerLineaUART(&ultrasonido, &acelerometro_x, &acelerometro_y, &acelerometro_z)) {
+/* Formato JSON:
+ * {"ultrasonido":<valor_u>,"acel_x":<valor_a_x>,"acel_y":<valor_a_y>,"acel_z":<valor_a_z>}\n
+ */
+        //snprintf(json, sizeof(json), "{\"accel\":%d,\"ultra\":%d,\"motor\":%d}\n", accel, ultra, motor);
+        snprintf(json, sizeof(json), "{\"ultrasonido\":%d,\"acel_x\":%4.2f,\"acel_y\":%4.2f,\"acel_z\":%4.2f}\n", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
 
         Serial.print("[DEBUG] ");
         Serial.print(json);

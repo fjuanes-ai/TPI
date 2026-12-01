@@ -21,7 +21,7 @@ int main( void ) {
 
     while ( 1 ) {
     	CheckTimers();
-    	MaquinaDeEstados_General();
+//    	MaquinaDeEstados_General();
     }
 
 

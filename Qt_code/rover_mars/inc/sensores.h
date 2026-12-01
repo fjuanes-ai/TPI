@@ -20,16 +20,16 @@ class sensores
 
         bool parsear(const QByteArray &linea);   // intenta interpretar una línea json; devuelve true si tuvo éxito
 
-        int acelerometro_x() const;
-        int acelerometro_y() const;
-        int acelerometro_z() const;
-        int ultrasonido() const;
+        uint16_t ultrasonido() const;
+        float acelerometro_x() const;
+        float acelerometro_y() const;
+        float acelerometro_z() const;
 
     private:
-        int m_acelerometro_x;
-        int m_acelerometro_y;
-        int m_acelerometro_z;
-        int m_ultrasonido;
+        uint16_t m_ultrasonido;
+        float m_acelerometro_x;
+        float m_acelerometro_y;
+        float m_acelerometro_z;
 };
 
 #endif // SENSORES_H

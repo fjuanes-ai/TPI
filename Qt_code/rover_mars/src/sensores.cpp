@@ -4,38 +4,38 @@
 #include <QJsonParseError>
 
 sensores::sensores() :
-        m_acelerometro_x(0), m_acelerometro_y(0), m_acelerometro_z(0), m_ultrasonido(0)
+        m_ultrasonido(0), m_acelerometro_x(0), m_acelerometro_y(0), m_acelerometro_z(0)
 {
 
 }
 
 /* Formato JSON de entrada:
- * {"accel_x":<valor_a_x>,"accel_y":<valor_a_y>,"accel_z":<valor_a_z>,"ultra":<valor_u>}\n
+ * {"ultrasonido":<valor_u>,"acel_x":<valor_a_x>,"acel_y":<valor_a_y>,"acel_z":<valor_a_z>}\n
  */
 
 bool sensores::parsear(const QByteArray &linea)
 {
-    bool ok1 = false, ok2 = false, ok3 = false, ok4 = false,
+    bool ok_u = false, ok_ax = false, ok_ay = false, ok_az = false,
         resultado = false;
-    int temp_acelerometro_x = 0,
-        temp_acelerometro_y = 0,
-        temp_acelerometro_z = 0,
-        temp_ultrasonido = 0;
+    uint16_t temp_ultrasonido = 0;
+    float temp_acelerometro_x = 0;
+    float temp_acelerometro_y = 0;
+    float temp_acelerometro_z = 0;
 
     QString texto = QString::fromUtf8(linea).trimmed();
     QStringList partes = texto.split(',');
 
     if( partes.size() == sensores::partes_json_t::PARTES ) {
-        temp_acelerometro_x = partes.at(0).toInt(&ok1);
-        temp_acelerometro_y = partes.at(1).toInt(&ok2);
-        temp_acelerometro_z = partes.at(2).toInt(&ok3);
-        temp_ultrasonido    = partes.at(3).toInt(&ok4);
+        temp_ultrasonido    = partes.at(0).toInt(&ok_u);
+        temp_acelerometro_x = partes.at(1).toFloat(&ok_ax);
+        temp_acelerometro_y = partes.at(2).toFloat(&ok_ay);
+        temp_acelerometro_z = partes.at(3).toFloat(&ok_az);
 
-        if(ok1 && ok2 && ok3 && ok4) {
+        if(ok_u && ok_ax && ok_ay && ok_az) {
+            m_ultrasonido = temp_ultrasonido;
             m_acelerometro_x = temp_acelerometro_x;
             m_acelerometro_y = temp_acelerometro_y;
             m_acelerometro_z = temp_acelerometro_z;
-            m_ultrasonido = temp_ultrasonido;
             resultado = true;
         }
     }
@@ -43,8 +43,8 @@ bool sensores::parsear(const QByteArray &linea)
     return resultado;
 }
 
-int sensores::acelerometro_x() const { return m_acelerometro_x; }
-int sensores::acelerometro_y() const { return m_acelerometro_y; }
-int sensores::acelerometro_z() const { return m_acelerometro_z; }
+uint16_t sensores::ultrasonido() const { return m_ultrasonido; }
+float sensores::acelerometro_x() const { return m_acelerometro_x; }
+float sensores::acelerometro_y() const { return m_acelerometro_y; }
+float sensores::acelerometro_z() const { return m_acelerometro_z; }
 
-int sensores::ultrasonido() const { return m_ultrasonido; }

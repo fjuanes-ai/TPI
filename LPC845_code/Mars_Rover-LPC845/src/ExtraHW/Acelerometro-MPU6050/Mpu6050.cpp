@@ -188,6 +188,7 @@ int Mpu6050::update(float dt)
 float Mpu6050::speed() const
 {
 //    return sqrtf(vel_.x * vel_.x + vel_.y * vel_.y + vel_.z * vel_.z);
+	return 0.0;
 }
 
 void Mpu6050::resetVelocity()

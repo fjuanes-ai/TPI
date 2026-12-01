@@ -40,6 +40,7 @@ void setup()
 
 void loop()
 {
-    procesarSensoresUART();   // comentado temporalmente             
-    delay(1);
+    procesarSensoresUART();        
+    mandarInstrucciones();  // Manda instrucciones por UART al LPC.
+    //delay(1);
 }

@@ -87,10 +87,6 @@ void Inicializar() {
 //	 ### Systick ###
 	SysTick_Config( 1 );
 
-//	 ### Máquinas de Estados ###
-//	Reset_MdE_SerialRx();
-//	Reset_MdE_SerialTx();
-
 //	### Hardware ###
 
 //	## I2C ##
@@ -109,5 +105,10 @@ void Inicializar() {
 
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();
+
+//	 ### Máquinas de Estados ###
+//	Reset_MdE_SerialRx();
+//	Reset_MdE_SerialTx();
+	MaquinaDeEstados_General();
 }
 
