@@ -135,7 +135,7 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  * @return:	void
  *
  * Tipo de trama:
- * [u=123,ax=+456,ay=-789,az=+123]
+ * [u=123,ax=45.6,ay=78.9,az=12.3]
  * Donde el primer valor es distancia del sensor ultrasónico,
  * y los siguientes 3 son aceleración en X-Y-Z.
  * Se transmiten datos binarios.

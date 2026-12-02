@@ -20,6 +20,8 @@ private:
     QShortcut *teclaDerecha;
     QShortcut *teclaIzquierda;
     QShortcut *teclaFrenar;
+    QShortcut *teclaFlash;
+    bool flashOn;
 
 
     // ## MÉTODOS ##
@@ -29,6 +31,7 @@ public slots:
     void SLOT_Derecha();
     void SLOT_Izquierda();
     void SLOT_Frenado();
+    void SLOT_Flash();
 
 signals:
     void SIGNAL_Comando_Teclado( conexion::comandos_t );

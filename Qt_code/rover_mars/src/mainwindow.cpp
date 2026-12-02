@@ -77,6 +77,18 @@ void MainWindow::SetupRemoteControl() {
 //    qDebug() << "Connect Comando Teclado -> Enviar Comando works:" <<
         connect( controlRemoto_Atajos, &ControlRemoto::SIGNAL_Comando_Teclado,
                  m_conexion, &conexion::enviarComando );
+
+    ui->pushButtonLed->setCheckable(true);
+    ui->pushButtonLed->setChecked(false);
+    ui->pushButtonLed->setText("Flash: OFF");
+    ui->pushButtonLed->setFocusPolicy(Qt::NoFocus);
+
+    connect( ui->pushButtonLed, &QPushButton::toggled, this, [this](bool encendido) {
+        qDebug() << "Flash:" << encendido;   // para verificar que se dispare
+        m_conexion->enviarComando( encendido ? conexion::comandos_t::COMANDO_LED_ON
+                                            : conexion::comandos_t::COMANDO_LED_OFF );
+        ui->pushButtonLed->setText( encendido ? "Flash: ON" : "Flash: OFF" );
+    });
 }
 
 
@@ -202,6 +214,7 @@ void MainWindow::alDesconectar()
 {
     ui->label_estado->setText("Desconectado");
     ui->pushButtonConectar->setText("Conectar");
+    ui->pushButtonLed->setChecked(false);
 
     timer_plot.stop();
 }
