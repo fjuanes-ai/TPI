@@ -96,8 +96,8 @@ void procesarSensoresUART()
         //snprintf(json, sizeof(json), "{\"accel\":%d,\"ultra\":%d,\"motor\":%d}\n", accel, ultra, motor);
         snprintf(json, sizeof(json), "{\"ultrasonido\":%d,\"acel_x\":%4.2f,\"acel_y\":%4.2f,\"acel_z\":%4.2f}\n", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
 
-        Serial.print("[DEBUG] ");
-        Serial.print(json);
+        Serial.print("[DEBUG] \n");
+        Serial.println(json);
 
         if (tcpClient && tcpClient.connected()) tcpClient.print(json);
     }
