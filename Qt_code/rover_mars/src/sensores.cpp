@@ -15,32 +15,24 @@ sensores::sensores() :
 
 bool sensores::parsear(const QByteArray &linea)
 {
-    bool ok_u = false, ok_ax = false, ok_ay = false, ok_az = false,
-        resultado = false;
-    uint16_t temp_ultrasonido = 0;
-    float temp_acelerometro_x = 0;
-    float temp_acelerometro_y = 0;
-    float temp_acelerometro_z = 0;
+    QJsonParseError err;
+    QJsonDocument doc = QJsonDocument::fromJson(linea, &err);
 
-    QString texto = QString::fromUtf8(linea).trimmed();
-    QStringList partes = texto.split(',');
+    if (err.error != QJsonParseError::NoError || !doc.isObject())
+        return false;
 
-    if( partes.size() == sensores::partes_json_t::PARTES ) {
-        temp_ultrasonido    = partes.at(0).toInt(&ok_u);
-        temp_acelerometro_x = partes.at(1).toFloat(&ok_ax);
-        temp_acelerometro_y = partes.at(2).toFloat(&ok_ay);
-        temp_acelerometro_z = partes.at(3).toFloat(&ok_az);
+    QJsonObject o = doc.object();
 
-        if(ok_u && ok_ax && ok_ay && ok_az) {
-            m_ultrasonido = temp_ultrasonido;
-            m_acelerometro_x = temp_acelerometro_x;
-            m_acelerometro_y = temp_acelerometro_y;
-            m_acelerometro_z = temp_acelerometro_z;
-            resultado = true;
-        }
-    }
+    if (!o.contains("ultrasonido") || !o.contains("acel_x") ||
+        !o.contains("acel_y")      || !o.contains("acel_z"))
+        return false;
 
-    return resultado;
+    m_ultrasonido    = (uint16_t) o["ultrasonido"].toInt();
+    m_acelerometro_x = (float)    o["acel_x"].toDouble();
+    m_acelerometro_y = (float)    o["acel_y"].toDouble();
+    m_acelerometro_z = (float)    o["acel_z"].toDouble();
+
+    return true;
 }
 
 uint16_t sensores::ultrasonido() const { return m_ultrasonido; }

@@ -27,6 +27,8 @@ class conexion : public QObject {
          * ' ': Frenado (espacio).
          */
         typedef enum comandos_e {
+            COMANDO_LED_ON  = 'L',
+            COMANDO_LED_OFF = 'l',
             COMANDO_AVANZAR = 'W',
             COMANDO_IZQUIERDA = 'A',
             COMANDO_RETROCEDER = 'S',

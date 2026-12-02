@@ -1,9 +1,8 @@
 #include "sensores.h"
 #include <WiFi.h>
 
-#define ESP_RX_PIN 14
-#define ESP_TX_PIN 15
-//#define TRAMA_TAM 7	//old
+#define ESP_RX_PIN 14 /* TX del lpc */
+#define ESP_TX_PIN 15 /* RX ""  ""  */
 #define TRAMA_TAM 30
 #define BAUDRATE_UART 9600
 
@@ -14,17 +13,17 @@
  * Se transmiten datos binarios.
  */
 
-typedef enum trama_e {
+typedef enum trama_e 
+{
 	INICIO_TRAMA = '[',
 	FIN_TRAMA = ']'
 } trama_t;
 
 static const uint16_t TCP_PORT = 3333;
-
 static HardwareSerial LPCSerial(2);
 static WiFiServer tcpServer(TCP_PORT);
 static WiFiClient tcpClient;
-static char tramaBuffer[TRAMA_TAM];
+static uint8_t tramaBuffer[TRAMA_TAM];
 static uint8_t tramaIndex = 0;
 
 static bool leerLineaUART( uint16_t *outUltrasonido, float *outAcelerometroX, float *outAcelerometroY, float *outAcelerometroZ )
@@ -36,22 +35,26 @@ static bool leerLineaUART( uint16_t *outUltrasonido, float *outAcelerometroX, fl
     float 		aceleracion_z; 
     //uint8_t ay_B0, ay_B1; 
 
-    while (LPCSerial.available() > 0) {
+    while (LPCSerial.available() > 0) 
+    {
         c = LPCSerial.read();
 
-        if (tramaIndex == 0) {
+        if (tramaIndex == 0) 
+        {
             if (c == trama_t::INICIO_TRAMA) 
                 tramaBuffer[tramaIndex++] = c;
-        } else {
+        }else{
 			tramaBuffer[tramaIndex++] = c;
 			
-			if (tramaIndex == TRAMA_TAM) {
+			if (tramaIndex == TRAMA_TAM) 
+            {
 				tramaIndex = 0;
-				if (tramaBuffer[6] == trama_t::FIN_TRAMA) {
+				if (tramaBuffer[29] == trama_t::FIN_TRAMA) 
+                {
 					distancia  	= ((uint16_t)tramaBuffer[4] << 8) | tramaBuffer[3];
-					aceleracion_x = (float)( ((uint32_t)tramaBuffer[12] << 3*8) | ((uint32_t)tramaBuffer[11] << 2*8) | ((uint32_t)tramaBuffer[10] << 8) | (uint32_t)tramaBuffer[9] );
-					aceleracion_y = (float)( ((uint32_t)tramaBuffer[20] << 3*8) | ((uint32_t)tramaBuffer[19] << 2*8) | ((uint32_t)tramaBuffer[18] << 8) | (uint32_t)tramaBuffer[17] );
-					aceleracion_z = (float)( ((uint32_t)tramaBuffer[28] << 3*8) | ((uint32_t)tramaBuffer[27] << 2*8) | ((uint32_t)tramaBuffer[26] << 8) | (uint32_t)tramaBuffer[25] );
+					aceleracion_x = (float)( ((int32_t)tramaBuffer[12] << 3*8) | ((int32_t)tramaBuffer[11] << 2*8) | ((int32_t)tramaBuffer[10] << 8) | (int32_t)tramaBuffer[9] );
+					aceleracion_y = (float)( ((int32_t)tramaBuffer[20] << 3*8) | ((int32_t)tramaBuffer[19] << 2*8) | ((int32_t)tramaBuffer[18] << 8) | (int32_t)tramaBuffer[17] );
+					aceleracion_z = (float)( ((int32_t)tramaBuffer[28] << 3*8) | ((int32_t)tramaBuffer[27] << 2*8) | ((int32_t)tramaBuffer[26] << 8) | (int32_t)tramaBuffer[25] );
 
 					*outUltrasonido = distancia;
 					*outAcelerometroX = aceleracion_x;
@@ -75,31 +78,51 @@ void iniciarSensorUART()
 
 void procesarSensoresUART()
 {
-    char json[80];
+    char json[120];
     uint16_t ultrasonido; 
     float acelerometro_x;
     float acelerometro_y;
     float acelerometro_z;
 
-    if (tcpServer.hasClient()) {
-        if (!tcpClient || !tcpClient.connected()) {
+    if (tcpServer.hasClient()) 
+    {
+        if (!tcpClient || !tcpClient.connected()) 
+        {
             tcpClient = tcpServer.accept();
             tcpClient.setNoDelay(true);
             Serial.println("[TCP] Cliente Qt conectado");
         }
     }
 
-    if (leerLineaUART(&ultrasonido, &acelerometro_x, &acelerometro_y, &acelerometro_z)) {
-/* Formato JSON:
- * {"ultrasonido":<valor_u>,"acel_x":<valor_a_x>,"acel_y":<valor_a_y>,"acel_z":<valor_a_z>}\n
- */
+    if (leerLineaUART(&ultrasonido, &acelerometro_x, &acelerometro_y, &acelerometro_z)) 
+    {
+        /* Formato JSON:
+        * {"ultrasonido":<valor_u>,"acel_x":<valor_a_x>,"acel_y":<valor_a_y>,"acel_z":<valor_a_z>}\n
+         */
         //snprintf(json, sizeof(json), "{\"accel\":%d,\"ultra\":%d,\"motor\":%d}\n", accel, ultra, motor);
-        snprintf(json, sizeof(json), "{\"ultrasonido\":%d,\"acel_x\":%4.2f,\"acel_y\":%4.2f,\"acel_z\":%4.2f}\n", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
+        snprintf(json, sizeof(json), "{\"ultrasonido\":%u,\"acel_x\":%4.2f,\"acel_y\":%4.2f,\"acel_z\":%4.2f}\n", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
 
         Serial.print("[DEBUG] ");
         Serial.print(json);
 
         if (tcpClient && tcpClient.connected()) tcpClient.print(json);
+    }
+}
+
+void mandarInstrucciones()
+{
+    uint8_t comando;
+
+    if (tcpClient && tcpClient.connected()) 
+    {
+        while (tcpClient.available() > 0) 
+        {
+            comando = tcpClient.read();
+            LPCSerial.write(comando);
+
+            Serial.print("[Qt->LPC] ");
+            Serial.println((char)comando);
+        }
     }
 }
 
