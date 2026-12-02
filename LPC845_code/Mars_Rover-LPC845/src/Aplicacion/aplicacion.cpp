@@ -25,7 +25,7 @@
 
 // ## Rx ##
 // x10^(-1) s
-#define SERIAL_TIMEOUT		100
+#define SERIAL_TIMEOUT		10
 #define SERIAL_RX_DELAY		10
 
 
@@ -58,12 +58,9 @@ uint8_t 	TxBuff[__UART_MAX_TX];
  * ########################################### */
 #if defined (__cplusplus)
 	extern "C" {
-//		// ### Tx ###
-//    	void Esperando_Delay();
+		// ### Tx ###
 		void Serial_Transmitir();
-//    	// ### Rx ###
-//    	void Esperando_Inicio_de_Trama();
-//    	void Esperando_Fin_de_Trama();
+		// ### Rx ###
 		void Serial_Desentramar();
     }
 #endif
@@ -76,19 +73,12 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  * ### VARIABLES GLOBALES PÚBLICAS ###
  * ########################################### */
 
-// ### Máquinas de Estados ###
+// ### Máquinas de Estados (por switch case) ###
 
 // ## Serial Tx ##
-//void (*MdE_SerialTx[MDE_SERIALTX_ESTADOS])() = {
-//		Esperando_Delay
-//};
 Estados_SerialTx_t estado_SerialTx = Estados_SerialTx_t::ESPERANDO_DELAY;
 
 // ## Serial Rx ##
-//void (*MdE_SerialRx[MDE_SERIALRX_ESTADOS])() = {
-//		Esperando_Inicio_de_Trama,
-//		Esperando_Fin_de_Trama
-//};
 Estados_SerialRx_t estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
 
 
@@ -156,23 +146,15 @@ void Serial_Transmitir() {
 	int8_t			*trama = nullptr;	// Se hace dinámico.
 	uint32_t 		txSize;
 	const uint8_t 	tamCarTrama = sizeof(char);
-	const uint16_t	ultrasonidoTramaPos = 3*tamCarTrama;													// '[' 'u' '='
-//	const uint16_t	acelerometroXTramaPos = ultrasonidoTramaPos + sizeof(distancia) + 5*tamCarTrama;		// ... ',' 'a' 'x' '=' '+'
-//	const uint16_t	acelerometroYTramaPos = acelerometroXTramaPos + sizeof(aceleracion.x) + 5*tamCarTrama;	// ... ',' 'a' 'y' '=' '-'
-//	const uint16_t	acelerometroZTramaPos = acelerometroYTramaPos + sizeof(aceleracion.x) + 5*tamCarTrama;	// ... ',' 'a' 'z' '=' '+'
+	const uint16_t	ultrasonidoTramaPos = 3*tamCarTrama;
 	const uint16_t	acelerometroXTramaPos = ultrasonidoTramaPos + sizeof(distancia) + 4*tamCarTrama;		// ... ',' 'a' 'x' '='
 	const uint16_t	acelerometroYTramaPos = acelerometroXTramaPos + sizeof(aceleracion.x) + 4*tamCarTrama;	// ... ',' 'a' 'y' '='
 	const uint16_t	acelerometroZTramaPos = acelerometroYTramaPos + sizeof(aceleracion.x) + 4*tamCarTrama;	// ... ',' 'a' 'z' '='
 
 
-	// < DEBUG >
-	// >> Ver cómo mandar datos de aceleración.
-
-
 	// ### Armado de trama ###
 
 	txSize = acelerometroZTramaPos + sizeof(aceleracion.x) + tamCarTrama;	//
-//	txSize = 2*tamCarTrama + sizeof(distancia);	// 2 por inicio + fin de trama.
 
 	ArmarTrama( &trama, txSize, INICIO_DE_TRAMA, FIN_DE_TRAMA );
 
@@ -182,18 +164,6 @@ void Serial_Transmitir() {
 
 	trama[1] = CAR_ULTRASONIDO;
 	trama[2] = IDENTIFICADOR;
-
-//	trama[acelerometroXTramaPos - 4*tamCarTrama] = CAR_ACELERACION;
-//	trama[acelerometroXTramaPos - 3*tamCarTrama] = CAR_EJE_X;
-//	trama[acelerometroXTramaPos - 2*tamCarTrama] = IDENTIFICADOR;
-//
-//	trama[acelerometroYTramaPos - 4*tamCarTrama] = CAR_ACELERACION;
-//	trama[acelerometroYTramaPos - 3*tamCarTrama] = CAR_EJE_Y;
-//	trama[acelerometroYTramaPos - 2*tamCarTrama] = IDENTIFICADOR;
-//
-//	trama[acelerometroZTramaPos - 4*tamCarTrama] = CAR_ACELERACION;
-//	trama[acelerometroZTramaPos - 3*tamCarTrama] = CAR_EJE_Z;
-//	trama[acelerometroZTramaPos - 2*tamCarTrama] = IDENTIFICADOR;
 
 	trama[acelerometroXTramaPos - 3*tamCarTrama] = CAR_ACELERACION;
 	trama[acelerometroXTramaPos - 2*tamCarTrama] = CAR_EJE_X;
@@ -213,7 +183,6 @@ void Serial_Transmitir() {
 	// ## Ultrasonido ##
 	distancia = sensor_hc_sr04.GetDistance_mm();
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
-//		trama[ultrasonidoTramaPos + i] = (distancia == 0) ? '0' : ((int8_t *) &distancia)[i];				// ASCII para el 0.
 		trama[ultrasonidoTramaPos + i] = ((int8_t *) &distancia)[i];
 	}
 
@@ -223,31 +192,7 @@ void Serial_Transmitir() {
 	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
 	// TODO: revisar escritura de '0' o si mandar todo binario.
 	// X-Y-Z
-//	if ( aceleracion.x >= 0 ) {
-//		trama[acelerometroXTramaPos - 1] = '+';
-//	}
-//	if ( aceleracion.x < 0 ) {
-//		trama[acelerometroXTramaPos - 1] = '-';
-//	}
-//
-//	if ( aceleracion.y >= 0 ) {
-//		trama[acelerometroYTramaPos - 1] = '+';
-//	}
-//	if ( aceleracion.y < 0 ) {
-//		trama[acelerometroYTramaPos - 1] = '-';
-//	}
-//
-//	if ( aceleracion.z >= 0 ) {
-//		trama[acelerometroZTramaPos - 1] = '+';
-//	}
-//	if ( aceleracion.z < 0 ) {
-//		trama[acelerometroZTramaPos - 1] = '-';
-//	}
-
 	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
-//		trama[acelerometroXTramaPos + i] = (aceleracion.x == 0) ? '0' : ((int8_t *) &(aceleracion.x))[i];	// ASCII para el 0.
-//		trama[acelerometroYTramaPos + i] = (aceleracion.y == 0) ? '0' : ((int8_t *) &(aceleracion.y))[i];	// ASCII para el 0.
-//		trama[acelerometroZTramaPos + i] = (aceleracion.z == 0) ? '0' : ((int8_t *) &(aceleracion.z))[i];	// ASCII para el 0.
 		trama[acelerometroXTramaPos + i] = ((int8_t *) &(aceleracion.x))[i];
 		trama[acelerometroYTramaPos + i] = ((int8_t *) &(aceleracion.y))[i];
 		trama[acelerometroZTramaPos + i] = ((int8_t *) &(aceleracion.z))[i];
@@ -342,6 +287,17 @@ void Serial_Desentramar() {
 }
 
 
+
+// ====================================================================================
+// ====================================================================================
+
+
+
+/* ###########################################
+ * ### FUNCIONES PÚBLICAS ###
+ * ########################################### */
+
+
 /*********************************************
  * procesarTrama
  *********************************************
@@ -356,49 +312,50 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 
 		switch ( inputBuffer[i] ) {
 			case comandos_t::COMANDO_AVANZAR:
-				// Avanzar por un período igual a SERIAL_RX_DELAY.
-				motorPrincipal.start();
 				motorPrincipal_avance.SetPin();
 				motorPrincipal_retroceso.ClrPin();
+				motorPrincipal.start();
+
+				timer_MotorPrincipal.TimerStart( SERIAL_TIMEOUT );
 				break;
 
 			case comandos_t::COMANDO_IZQUIERDA:
-				// Virar a izquierda por un período igual a SERIAL_RX_DELAY.
 				motorViraje_derecha.ClrPin();
 				motorViraje_izquierda.SetPin();
+
+				timer_MotorViraje.TimerStart( SERIAL_TIMEOUT );
 				break;
 
 			case comandos_t::COMANDO_RETROCEDER:
-				// Retroceder por un período igual a SERIAL_RX_DELAY.
+				motorPrincipal_avance.ClrPin();
+				motorPrincipal_retroceso.SetPin();
+				motorPrincipal.start();
+
+				timer_MotorPrincipal.TimerStart( SERIAL_TIMEOUT );
 				break;
 
 			case comandos_t::COMANDO_DERECHA:
-				// Virar a derecha por un período igual a SERIAL_RX_DELAY.
-				motorViraje_derecha.SetPin();
 				motorViraje_izquierda.ClrPin();
+				motorViraje_derecha.SetPin();
+
+				timer_MotorViraje.TimerStart( SERIAL_TIMEOUT );
 				break;
 
+			default:
 			case comandos_t::COMANDO_FRENAR:
-				// Frenar completamente.
 				motorPrincipal.stop();
 				motorPrincipal_avance.ClrPin();
 				motorPrincipal_retroceso.ClrPin();
 				motorViraje_derecha.ClrPin();
 				motorViraje_izquierda.ClrPin();
+
+				timer_MotorPrincipal.TimerStop();
+				timer_MotorViraje.TimerStop();
 				break;
 		}
 	}
 }
 
-
-
-// ====================================================================================
-// ====================================================================================
-
-
-/* ###########################################
- * ### FUNCIONES PÚBLICAS ###
- * ########################################### */
 
 /*********************************************
  * CheckTimers
@@ -420,14 +377,48 @@ void CheckTimers() {
  * @brief:	Máquina de estados general a ejecutarse periódicamente.
  *
  * @return:	void
+ *
+ * Se ejecuta una vez en "Inicializar" y luego vuelve
+ * por medio de timers y callbacks.
  */
 void MaquinaDeEstados_General() {
-//	if ( MdE_SerialTx[estado_SerialTx] != nullptr )
-//		MdE_SerialTx[estado_SerialTx]();
 	Serial_Transmitir();
-
-//	if ( MdE_SerialRx[estado_SerialRx] != nullptr )
-//		MdE_SerialRx[estado_SerialRx]();
 	Serial_Desentramar();
 }
 
+
+/*********************************************
+ * Handler_TimerMotorPrincipal
+ *********************************************
+ * @brief:	Handler del motor principal.
+ *
+ * @return:	void
+ *
+ * Se ejecuta después de un período sin recibir
+ * comandos, por seguridad.
+ */
+void Handler_TimerMotorPrincipal() {
+	motorPrincipal.stop();
+	motorPrincipal_avance.ClrPin();
+	motorPrincipal_retroceso.ClrPin();
+
+	timer_MotorPrincipal.TimerStop();
+}
+
+
+/*********************************************
+ * Handler_TimerMotorViraje
+ *********************************************
+ * @brief:	Handler del motor de viraje.
+ *
+ * @return:	void
+ *
+ * Se ejecuta después de un período sin recibir
+ * comandos, por seguridad.
+ */
+void Handler_TimerMotorViraje() {
+	motorViraje_derecha.ClrPin();
+	motorViraje_izquierda.ClrPin();
+
+	timer_MotorViraje.TimerStop();
+}

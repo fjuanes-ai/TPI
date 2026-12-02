@@ -382,6 +382,7 @@ int32_t Adc::getResultado(void) {
 
 	switch ( m_TipoDeFiltro )
 	{
+		default:
 		case CRUDO :
 			resultadoParcial = g_result[m_NumeroCanal][0];
 			break;

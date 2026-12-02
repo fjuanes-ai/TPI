@@ -44,6 +44,8 @@ I2C 	i2c( I2C0, FREQ_CLOCK );
 Timer 	timer_SerialTimeout( Timer::bases_t::DEC, nullptr );
 Timer 	timer_RxDelay;
 Timer 	timer_TxDelay;
+Timer 	timer_MotorPrincipal( Timer::bases_t::DEC, Handler_TimerMotorPrincipal );
+Timer 	timer_MotorViraje( Timer::bases_t::DEC, Handler_TimerMotorViraje );
 
 // ### Hardware ###
 GPIO 	lpcLED( GPIO::puertos_e::PORT1, 0, GPIO::direccion_e::SALIDA, GPIO::actividad_e::BAJO );
@@ -84,21 +86,22 @@ GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO:
  * Configura el modo de funcionamiento de la interrupción externa.
  */
 void Inicializar() {
-//	 ### Systick ###
+//	### Systick ###
 	SysTick_Config( 1 );
 
 //	### Hardware ###
 
 //	## I2C ##
 	i2c.begin( 400e3 );
-	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
 
 //	## Acelerometro ##
+	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
 	imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
 
 //	## Motores ##
 	motorPrincipal.init();
 	motorPrincipal.Config( SctCounter::L, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN, __SCTIMER_OUTPUT_FREQ );
+	motorPrincipal.setDutyCycle( 50.0 );
 
 	motorPrincipal_avance.ClrPin();
 	motorPrincipal_retroceso.ClrPin();
@@ -106,9 +109,7 @@ void Inicializar() {
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();
 
-//	 ### Máquinas de Estados ###
-//	Reset_MdE_SerialRx();
-//	Reset_MdE_SerialTx();
+//	### Máquinas de Estados ###
 	MaquinaDeEstados_General();
 }
 

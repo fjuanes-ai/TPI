@@ -36,9 +36,14 @@
      * ########################################### */
 	void CheckTimers();
 	void MaquinaDeEstados_General();
-//	void Reset_MdE_SerialTx();
-//	void Reset_MdE_SerialRx();
 	void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize );
+
+	#if defined (__cplusplus)
+		extern "C" {
+			void Handler_TimerMotorPrincipal();
+			void Handler_TimerMotorViraje();
+		}
+	#endif
 
 
     /* ###########################################

@@ -33,7 +33,7 @@
      * ########################################### */
 
 	#define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)
-	#define	__SCTIMER_OUTPUT_FREQ		1					// Hz
+	#define	__SCTIMER_OUTPUT_FREQ		100					// Hz
 
 	/***************************
 	 *** PINOUT ***
@@ -92,6 +92,8 @@
 	extern Timer timer_SerialTimeout;
 	extern Timer timer_RxDelay;
 	extern Timer timer_TxDelay;
+	extern Timer timer_MotorPrincipal;
+	extern Timer timer_MotorViraje;
 
 	// ### Hardware ###
 	extern GPIO lpcLED;
