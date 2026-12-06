@@ -40,7 +40,7 @@
  *** IMPLEMENTACION DE LOS METODODS DE LA CLASE
  **********************************************************************************************************************************/
 DigitalInputs::DigitalInputs( uint8_t puerto , uint8_t bit , uint8_t modo , uint8_t actividad , uint8_t MaxBounce  ):
-		GPIO( puerto , bit , GPIO::ENTRADA , actividad ),m_MaxBounce(MaxBounce)
+		GPIO( puerto , bit , modo , actividad , GPIO::direction_t::INPUT ),m_MaxBounce(MaxBounce)
 {
 	// Lo engancho con el tick del sistema
 	m_CountBounce = 0;

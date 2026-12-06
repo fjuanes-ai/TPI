@@ -142,7 +142,7 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  */
 void Serial_Transmitir() {
 	uint16_t 		distancia;	// Rango: 2 mm ~ 4000 mm. [4 dígitos]
-	Mpu6050::Vec3	aceleracion;	// Rango: -160.00 m/s^2 ~ +160.00 m/s^2. [5 dígitos + signo]
+	Mpu6000::Vec3	aceleracion;	// Rango: -160.00 m/s^2 ~ +160.00 m/s^2. [5 dígitos + signo]
 	int8_t			*trama = nullptr;	// Se hace dinámico.
 	uint32_t 		txSize;
 	const uint8_t 	tamCarTrama = sizeof(char);

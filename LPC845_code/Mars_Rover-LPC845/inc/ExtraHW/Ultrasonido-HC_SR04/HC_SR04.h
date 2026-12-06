@@ -19,7 +19,7 @@
      * ########################################### */
 	#include "Modulos/includeModulos.h"
 	#include "Drivers/C-Timer/c_timer.h"
-	#include "Sensores/Ultrasonido-HC_SR04/s_ultrasonico_plantilla.h"
+	#include "ExtraHW/Ultrasonido-HC_SR04/s_ultrasonico_plantilla.h"
 	
 
     /* ###########################################

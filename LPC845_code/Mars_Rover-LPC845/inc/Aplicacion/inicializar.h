@@ -25,7 +25,7 @@
 	#include "Drivers/C-Timer/c_timer.h"
 	#include "Drivers/I2C/I2C.h"
 	#include "Drivers/SCTimer/pwm.h"
-	#include "ExtraHW/Acelerometro-MPU6050/Mpu6050.h"
+	#include "ExtraHW/MPU-6000/Mpu6000.h"
 	#include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 
     /* ###########################################
@@ -98,7 +98,7 @@
 	// ### Hardware ###
 	extern GPIO lpcLED;
 	extern Us_HC_SR04 sensor_hc_sr04;
-	extern Mpu6050 imu;
+	extern Mpu6000 imu;
 
 
     /* ###########################################

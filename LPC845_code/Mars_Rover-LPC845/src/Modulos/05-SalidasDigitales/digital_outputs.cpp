@@ -40,11 +40,10 @@
  *** IMPLEMENTACION DE LOS METODODS DE LA CLASE
  **********************************************************************************************************************************/
 DigitalOutputs::DigitalOutputs( uint8_t puerto , uint8_t bit , uint8_t modo , uint8_t actividad , bool estado ):
-					GPIO( puerto , bit , GPIO::SALIDA , actividad )		// TODO: implementar "modo" en GPIO.
+					GPIO( puerto , bit , modo , actividad , GPIO::direction_t::OUTPUT )		// TODO: implementar "modo" en GPIO.
 {
 	m_bufferOutputs = estado;
-//	SetDirOutputs( );
-	SetDir(GPIO::SALIDA);
+	SetDirOutputs( );
 	InstalarPerifericoTemporizado(this);
 }
 

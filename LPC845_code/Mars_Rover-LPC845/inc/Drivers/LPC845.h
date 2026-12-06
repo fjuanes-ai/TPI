@@ -184,7 +184,7 @@ typedef struct {
 /** ADC - Register Layout Typedef */
 typedef struct {
   __IO uint32_t CTRL;                              /**< ADC Control register. Contains the clock divide value, resolution selection, sampling time selection, and mode controls., offset: 0x0 */
-       uint8_t RESERVED_0[4];
+  	  uint8_t RESERVED_0[4];
   __IO uint32_t SEQ_CTRL[2];                       /**< ADC Conversion Sequence-n control register: Controls triggering and channel selection for conversion sequence-n. Also specifies interrupt mode for sequence-n., array offset: 0x8, array step: 0x4 */
   __I  uint32_t SEQ_GDAT[2];                       /**< ADC Sequence-n Global Data register. This register contains the result of the most recent ADC conversion performed under sequence-n., array offset: 0x10, array step: 0x4 */
        uint8_t RESERVED_1[8];
@@ -296,11 +296,11 @@ typedef struct {
  *    Synchronization may be bypassed (this bit may be set) if the selected trigger source is already
  *    synchronous with the main system clock (eg. coming from an on-chip, system-clock-based timer).
  *    Whether this bit is set or not, a trigger pulse must be maintained for at least one system
- *    clock totalPeriod. Asynchronous mode (the ASYNMODE in the CTRL register = 1): Synchronization may be
+ *    clock period. Asynchronous mode (the ASYNMODE in the CTRL register = 1): Synchronization may be
  *    bypassed (this bit may be set) if it is certain that the duration of a trigger input pulse
  *    will be at least one cycle of the ADC clock (regardless of whether the trigger comes from and
  *    on-chip or off-chip source). If this bit is NOT set, the trigger pulse must at least be
- *    maintained for one system clock totalPeriod.
+ *    maintained for one system clock period.
  *  0b0..Enable trigger synchronization. The hardware trigger bypass is not enabled.
  *  0b1..Bypass trigger synchronization. The hardware trigger bypass is enabled.
  */
@@ -1004,6 +1004,7 @@ typedef struct {
 /* ----------------------------------------------------------------------------
    -- SCTimer --
    ---------------------------------------------------------------------------- */
+
 struct SCT_Type {
 	__IO uint32_t CONFIG;       // 0x000
 	__IO uint32_t CTRL;         // 0x004
@@ -1052,7 +1053,6 @@ struct SCT_Type {
 
 // Definición de la macro casteada a la dirección base
 #define LPC_SCT ((SCT_Type *) 0x50004000U)
-
 
 
 /* ----------------------------------------------------------------------------
@@ -1124,6 +1124,42 @@ typedef struct {
 /* CTIMER - Pointer of register in Memory */
 #define		CTIMER			((__IO CTimer_t *) CTIMER_BASE)
 
+/*****************
+ ******I2C*******
+******************/
+
+struct I2C_Type{
+	__IO uint32_t CFG;
+	__IO uint32_t STAT;
+	__IO uint32_t INTENSET;
+	__O uint32_t INTENCLR;
+	__IO uint32_t TIMEOUT;
+	__IO uint32_t CLKDIV;
+	__I uint32_t INTSTAT;
+	uint32_t RESERVED0;
+	__IO uint32_t MSTCTL;
+	__IO uint32_t MSTTIME;
+	__IO uint32_t MSTDAT;
+	 uint32_t RESERVED1[5];
+	__IO uint32_t SLVCTL;
+	__IO uint32_t SLVDAT;
+	__IO uint32_t SLVADR[4];
+	__IO uint32_t SLVQUAL0;
+	uint32_t RESERVED2[9];
+	__I uint32_t MONRXDAT;
+};
+#define LPC_I2C0 ((I2C_Type *)0x40050000U)
+#define LPC_I2C1 ((I2C_Type *)0x40054000U)
+#define LPC_I2C2 ((I2C_Type *)0x40058000U)
+#define LPC_I2C3 ((I2C_Type *)0x4005C000U)
+
+#ifndef LPC_I2C
+#define LPC_I2C LPC_I2C0
+#endif
+
+/**
+  \brief  Structure type to access the System Timer (SysTick).
+ */
 
 /** IOCON - Register Layout Typedef */
 typedef struct {
@@ -1195,6 +1231,8 @@ typedef struct
         uint32_t RSERVED1[31U];
   __IO uint32_t ISPR[1U];               /*!< Offset: 0x100 (R/W)  Interrupt Set Pending Register */
         uint32_t RESERVED2[31U];
+//  __IO  uint32_t ICPR[1U];
+        // TODO: revisar si este nuevo campo "ICPR" va o no...
   __IO uint32_t RESERVED3[31U];
         uint32_t RESERVED4[64U];
   __IO uint32_t IP[8U];                 /*!< Offset: 0x300 (R/W)  Interrupt Priority Register */
@@ -2108,7 +2146,6 @@ typedef struct {
 /** Peripheral PINT base pointer */
 #define PINT                                     ((PINT_Type *)PINT_BASE)
 
-
 /** DAC - Register Layout Typedef */
 typedef struct {
   __IO uint32_t CR;                                /**< D/A Converter Register. This register contains the digital value to be converted to analog and a power control bit., offset: 0x0 */
@@ -2123,48 +2160,5 @@ typedef struct {
 #define DAC1_BASE                                (0x40018000u)
 /** Peripheral DAC1 base pointer */
 #define DAC1                                     ((DAC_Type *)DAC1_BASE)
-
-
-
-// ### I2C ###
-typedef struct {
-	__IO uint32_t CFG;
-	__IO uint32_t STAT;
-	__IO uint32_t INTENSET;
-	__O  uint32_t INTENCLR;
-	__IO uint32_t TIMEOUT;
-	__IO uint32_t CLKDIV;
-	__I  uint32_t INTSTAT;
-	__IO uint32_t MSTCTL;
-	__IO uint32_t MSTTIME;
-	__IO uint32_t MSTDAT;
-	__I  uint8_t  __RESERVED1[20];
-	__IO uint32_t SLVCTL;
-	__IO uint32_t SLVDAT;
-	__IO uint32_t SLVADR[4];
-	__IO uint32_t SLVQUAL0;
-	__I  uint8_t  __RESERVED2[40];
-	__IO uint32_t MONRXDAT;
-} I2C_Type;
-
-#define  I2C0_BASE 								(0x40050000ul)
-#define  I2C0									((I2C_Type *) I2C0_BASE)
-#define  I2C1_BASE 								(0x40054000ul)
-#define  I2C1									((I2C_Type *) I2C1_BASE)
-#define  I2C2_BASE 								(0x40030000ul)
-#define  I2C2									((I2C_Type *) I2C2_BASE)
-#define  I2C3_BASE 								(0x40054000ul)
-#define  I2C3									((I2C_Type *) I2C3_BASE)
-
-/** IOCON **/
-#define IOCON_PIOX_Y_MODE_OFFSET			3
-#define IOCON_PIOX_Y_HYS_OFFSET				5
-#define IOCON_PIOX_Y_INV_OFFSET				6
-#define IOCON_PIOX_Y_I2C_MODE_OFFSET		8
-#define IOCON_PIOX_Y_OD_OFFSET				10
-#define IOCON_PIOX_Y_S_MODE_OFFSET			11
-#define IOCON_PIOX_Y_CLK_DIV_OFFSET			13
-#define IOCON_PIOX_Y_DAC_MODE_OFFSET		16
-
 
 #endif /* LPC845_H_ */
