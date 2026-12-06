@@ -1153,6 +1153,7 @@ typedef struct
         uint32_t RSERVED1[31U];
   __IO uint32_t ISPR[1U];               /*!< Offset: 0x100 (R/W)  Interrupt Set Pending Register */
         uint32_t RESERVED2[31U];
+  __IO  uint32_t ICPR[1U];
   __IO uint32_t RESERVED3[31U];
         uint32_t RESERVED4[64U];
   __IO uint32_t IP[8U];                 /*!< Offset: 0x300 (R/W)  Interrupt Priority Register */

@@ -1,6 +1,6 @@
 #include "Drivers/LPC845.h"
-#include "Modulos/I2C/I2C.h"
-#include "Modulos/MPU-6000/Mpu6000.h"
+#include "Drivers/I2C/I2C.h"
+#include "ExtraHW/MPU-6000/Mpu6000.h"
 #include "Modulos/02-GPIO/GPIO.h"
 
 /* ------------------------------------------------------------------------- */
@@ -80,6 +80,9 @@ int main(void)
         fatal(I2C::ERR_NACK_ADDR);
 
     // --- Configurar MPU: +-4g, DLPF 44 Hz (valor 3), 100 Hz de muestreo ---
+
+
+
     int rc = imu.begin(Mpu6000::RANGE_4G, 3, 1000 / SAMPLE_PERIOD_MS);
     if (rc != Mpu6000::OK)
         fatal(rc);          // ERR_ID = -10 si el WHO_AM_I no es 0x68
