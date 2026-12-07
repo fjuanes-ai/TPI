@@ -38,27 +38,33 @@ CTimer 	ctimerObject( __CTIMER_PRESCALER_FREQ );
 Uart 	serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
 						 	__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
 							__UART_MAX_RX, __UART_MAX_TX );
-I2C 	i2c( I2C0, FREQ_CLOCK );
+I2C 	i2c( LPC_I2C0, FREQ_CLOCK );
 
 // ### Timers ###
 Timer 	timer_SerialTimeout( Timer::bases_t::DEC, nullptr );
 Timer 	timer_RxDelay;
 Timer 	timer_TxDelay;
+Timer 	timer_MotorPrincipal( Timer::bases_t::DEC, Handler_TimerMotorPrincipal );
+Timer 	timer_MotorViraje( Timer::bases_t::DEC, Handler_TimerMotorViraje );
 
 // ### Hardware ###
-GPIO 	lpcLED( GPIO::puertos_e::PORT1, 0, GPIO::direccion_e::SALIDA, GPIO::actividad_e::BAJO );
+GPIO 	lpcLED( GPIO::port_t::PORT1, 0, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::LOW, GPIO::direction_t::OUTPUT );
 Us_HC_SR04 	sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
 						   	__HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
 							&ctimerObject );
-//Mpu6050 imu( i2c, 0x68, delayMs );        // delayMs: tu funcion de espera en ms
-Mpu6050 imu( i2c, 0x68, nullptr );
+//Mpu6000 imu( i2c, 0x68, delayMs );        // delayMs: tu funcion de espera en ms
+Mpu6000 imu( i2c, 0x68, nullptr );
 SctPwm  motorPrincipal( FREQ_CLOCK, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN );
-GPIO	motorPrincipal_avance( __MOTOR_PRINCIPAL_IN1_PORT, __MOTOR_PRINCIPAL_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
-GPIO	motorPrincipal_retroceso( __MOTOR_PRINCIPAL_IN2_PORT, __MOTOR_PRINCIPAL_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+//GPIO	motorPrincipal_avance( __MOTOR_PRINCIPAL_IN1_PORT, __MOTOR_PRINCIPAL_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorPrincipal_avance( __MOTOR_PRINCIPAL_IN1_PORT, __MOTOR_PRINCIPAL_IN1_PIN, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::HIGH, GPIO::direction_t::OUTPUT );
+//GPIO	motorPrincipal_retroceso( __MOTOR_PRINCIPAL_IN2_PORT, __MOTOR_PRINCIPAL_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorPrincipal_retroceso( __MOTOR_PRINCIPAL_IN2_PORT, __MOTOR_PRINCIPAL_IN2_PIN, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::HIGH, GPIO::direction_t::OUTPUT );
 
 //SctPwm  motorViraje( FREQ_CLOCK, __MOTOR_VIRAJE_PIN_MOVIBLE, __MOTOR_VIRAJE_ENA_PORT, __MOTOR_VIRAJE_ENA_PIN );
-GPIO	motorViraje_izquierda( __MOTOR_VIRAJE_IN1_PORT, __MOTOR_VIRAJE_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
-GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+//GPIO	motorViraje_izquierda( __MOTOR_VIRAJE_IN1_PORT, __MOTOR_VIRAJE_IN1_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorViraje_izquierda( __MOTOR_VIRAJE_IN1_PORT, __MOTOR_VIRAJE_IN1_PIN, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::HIGH, GPIO::direction_t::OUTPUT );
+//GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO::direccion_e::SALIDA, GPIO::actividad_e::ALTO );
+GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::HIGH, GPIO::direction_t::OUTPUT );
 
 
 /* ###########################################
@@ -84,21 +90,22 @@ GPIO	motorViraje_derecha( __MOTOR_VIRAJE_IN2_PORT, __MOTOR_VIRAJE_IN2_PIN, GPIO:
  * Configura el modo de funcionamiento de la interrupción externa.
  */
 void Inicializar() {
-//	 ### Systick ###
+//	### Systick ###
 	SysTick_Config( 1 );
 
 //	### Hardware ###
 
 //	## I2C ##
 	i2c.begin( 400e3 );
-	imu.begin( Mpu6050::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
 
 //	## Acelerometro ##
+	imu.begin( Mpu6000::RANGE_4G, 3, 100 );   // +-4g, filtro 44 Hz, 100 Hz de muestreo
 	imu.calibrate();                        // sensor QUIETO en su posicion de trabajo
 
 //	## Motores ##
 	motorPrincipal.init();
 	motorPrincipal.Config( SctCounter::L, __MOTOR_PRINCIPAL_PIN_MOVIBLE, __MOTOR_PRINCIPAL_ENA_PORT, __MOTOR_PRINCIPAL_ENA_PIN, __SCTIMER_OUTPUT_FREQ );
+	motorPrincipal.setDutyCycle( 50.0 );
 
 	motorPrincipal_avance.ClrPin();
 	motorPrincipal_retroceso.ClrPin();
@@ -106,9 +113,7 @@ void Inicializar() {
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();
 
-//	 ### Máquinas de Estados ###
-//	Reset_MdE_SerialRx();
-//	Reset_MdE_SerialTx();
+//	### Máquinas de Estados ###
 	MaquinaDeEstados_General();
 }
 

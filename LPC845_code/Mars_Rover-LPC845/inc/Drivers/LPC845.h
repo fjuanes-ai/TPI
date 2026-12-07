@@ -1,19 +1,44 @@
-/*
- * lpc845.h
+/*******************************************************************************************************************************//**
  *
- *  Created on: 23 ago. 2026
- *      Author: mateo
- */
+ * @file		LPC845-R2002.h
+ * @brief		Breve descripción del objetivo del Módulo
+ * @date		15 jun. 2022
+ * @author		Ing. Marcelo Trujillo
+ *
+ **********************************************************************************************************************************/
 
-#ifndef DRIVERS_LPC845_H_
-#define DRIVERS_LPC845_H_
+/***********************************************************************************************************************************
+ *** MODULO
+ **********************************************************************************************************************************/
 
-/*	INCLUDES GLOBALES	*/
-#include "tipos.h"
+#ifndef LPC845_H_
+#define LPC845_H_
 
-/*	TIPO DE DATOS GLOBALES	*/
-typedef struct
-{
+/***********************************************************************************************************************************
+ *** INCLUDES GLOBALES
+ **********************************************************************************************************************************/
+#include "Drivers/tipos.h"
+
+/***********************************************************************************************************************************
+ *** DEFINES GLOBALES
+ **********************************************************************************************************************************/
+
+
+/***********************************************************************************************************************************
+ *** MACROS GLOBALES
+ **********************************************************************************************************************************/
+#define __LPC845_MAX_PORTS 			2
+#define __LPC845_PORT0_MAX_PINS 	32
+#define __LPC845_PORT1_MAX_PINS 	22
+
+// TODO: configurar frecuencia del reloj (FRO) o hacer macros modulares con condicionales...
+//#define FREQ_CLOCK	(30000000UL)	// 30 MHz = 30 x 10^6 Hz
+#define FREQ_CLOCK	((uint32_t) 12e6)
+
+/***********************************************************************************************************************************
+ *** TIPO DE DATOS GLOBALES
+ **********************************************************************************************************************************/
+typedef struct {
   __IO uint32_t SYSMEMREMAP;                       /**< System Remap register, offset: 0x0 */
        uint8_t RESERVED_0[4];
   __IO uint32_t SYSPLLCTRL;                        /**< PLL control, offset: 0x8 */
@@ -88,549 +113,44 @@ typedef struct
 
 /*! @name SYSAHBCLKCTRL0 - Registro de control de grupo 0 de System clock */
 /*! @{ */
-/*! @name SYSAHBCLKCTRL0 - System clock group 0 control register */
-/*! @{ */
-#define SYSCON_SYSAHBCLKCTRL0_SYS_MASK           (0x1U)
-#define SYSCON_SYSAHBCLKCTRL0_SYS_SHIFT          (0U)
-/*! SYS - Enables the clock for the AHB, the APB bridge, the Cortex-M0+ core clocks, SYSCON, and the
- *    PMU. This bit is read only and always reads as 1.
- */
-#define SYSCON_SYSAHBCLKCTRL0_SYS(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_SYS_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_SYS_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_ROM_MASK           (0x2U)
-#define SYSCON_SYSAHBCLKCTRL0_ROM_SHIFT          (1U)
-/*! ROM - Enables clock for ROM.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_ROM(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_ROM_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_ROM_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_RAM0_1_MASK        (0x4U)
-#define SYSCON_SYSAHBCLKCTRL0_RAM0_1_SHIFT       (2U)
-/*! RAM0_1 - Enables clock for SRAM0 and SRAM1.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_RAM0_1(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_RAM0_1_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_RAM0_1_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_FLASH_MASK         (0x10U)
-#define SYSCON_SYSAHBCLKCTRL0_FLASH_SHIFT        (4U)
-/*! FLASH - Enables clock for flash.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_FLASH(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_FLASH_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_FLASH_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_I2C0_MASK          (0x20U)
-#define SYSCON_SYSAHBCLKCTRL0_I2C0_SHIFT         (5U)
-/*! I2C0 - Enables clock for I2C0.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_I2C0(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_I2C0_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_I2C0_MASK)
 #define SYSCON_SYSAHBCLKCTRL0_GPIO0_MASK         (0x40U)
 #define SYSCON_SYSAHBCLKCTRL0_GPIO0_SHIFT        (6U)
-/*! GPIO0 - Enables clock for GPIO0 port registers.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_GPIO0(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_GPIO0_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_GPIO0_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_SWM_MASK           (0x80U)
-#define SYSCON_SYSAHBCLKCTRL0_SWM_SHIFT          (7U)
-/*! SWM - Enables clock for switch matrix.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_SWM(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_SWM_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_SWM_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_SCT_MASK           (0x100U)
-#define SYSCON_SYSAHBCLKCTRL0_SCT_SHIFT          (8U)
-/*! SCT - Enables clock for state configurable timer SCTimer/PWM.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_SCT(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_SCT_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_SCT_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_WKT_MASK           (0x200U)
-#define SYSCON_SYSAHBCLKCTRL0_WKT_SHIFT          (9U)
-/*! WKT - Enables clock for self-wake-up timer.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_WKT(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_WKT_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_WKT_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_MRT_MASK           (0x400U)
-#define SYSCON_SYSAHBCLKCTRL0_MRT_SHIFT          (10U)
-/*! MRT - Enables clock for multi-rate timer.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_MRT(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_MRT_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_MRT_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_SPI0_MASK          (0x800U)
-#define SYSCON_SYSAHBCLKCTRL0_SPI0_SHIFT         (11U)
-/*! SPI0 - Enables clock for SPI0.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_SPI0(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_SPI0_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_SPI0_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_SPI1_MASK          (0x1000U)
-#define SYSCON_SYSAHBCLKCTRL0_SPI1_SHIFT         (12U)
-/*! SPI1 - Enables clock for SPI1.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_SPI1(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_SPI1_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_SPI1_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_CRC_MASK           (0x2000U)
-#define SYSCON_SYSAHBCLKCTRL0_CRC_SHIFT          (13U)
-/*! CRC - Enables clock for CRC.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_CRC(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_CRC_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_CRC_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_UART0_MASK         (0x4000U)
-#define SYSCON_SYSAHBCLKCTRL0_UART0_SHIFT        (14U)
-/*! UART0 - Enables clock for UART0.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_UART0(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_UART0_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_UART0_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_UART1_MASK         (0x8000U)
-#define SYSCON_SYSAHBCLKCTRL0_UART1_SHIFT        (15U)
-/*! UART1 - Enables clock for UART1.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_UART1(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_UART1_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_UART1_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_UART2_MASK         (0x10000U)
-#define SYSCON_SYSAHBCLKCTRL0_UART2_SHIFT        (16U)
-/*! UART2 - Enables clock for UART2.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_UART2(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_UART2_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_UART2_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_WWDT_MASK          (0x20000U)
-#define SYSCON_SYSAHBCLKCTRL0_WWDT_SHIFT         (17U)
-/*! WWDT - Enables clock for WWDT.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_WWDT(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_WWDT_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_WWDT_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_IOCON_MASK         (0x40000U)
-#define SYSCON_SYSAHBCLKCTRL0_IOCON_SHIFT        (18U)
-/*! IOCON - Enables clock for IOCON.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_IOCON(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_IOCON_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_IOCON_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_ACMP_MASK          (0x80000U)
-#define SYSCON_SYSAHBCLKCTRL0_ACMP_SHIFT         (19U)
-/*! ACMP - Enables clock for analog comparator.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_ACMP(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_ACMP_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_ACMP_MASK)
 #define SYSCON_SYSAHBCLKCTRL0_GPIO1_MASK         (0x100000U)
 #define SYSCON_SYSAHBCLKCTRL0_GPIO1_SHIFT        (20U)
-/*! GPIO1 - Enables clock for GPIO1 port registers.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_GPIO1(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_GPIO1_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_GPIO1_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_I2C1_MASK          (0x200000U)
-#define SYSCON_SYSAHBCLKCTRL0_I2C1_SHIFT         (21U)
-/*! I2C1 - Enables clock for I2C1.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_I2C1(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_I2C1_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_I2C1_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_I2C2_MASK          (0x400000U)
-#define SYSCON_SYSAHBCLKCTRL0_I2C2_SHIFT         (22U)
-/*! I2C2 - Enables clock for I2C2.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_I2C2(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_I2C2_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_I2C2_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_I2C3_MASK          (0x800000U)
-#define SYSCON_SYSAHBCLKCTRL0_I2C3_SHIFT         (23U)
-/*! I2C3 - Enables clock for I2C3.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_I2C3(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_I2C3_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_I2C3_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_ADC_MASK           (0x1000000U)
-#define SYSCON_SYSAHBCLKCTRL0_ADC_SHIFT          (24U)
-/*! ADC - Enables clock for ADC.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_ADC(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_ADC_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_ADC_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_CTIMER_MASK        (0x2000000U)
+
+#define SYSCON_SYSAHBCLKCTRL0_GPIOINT_MASK       0x10000000U
+#define SYSCON_SYSAHBCLKCTRL0_GPIOINT_SHIFT      (28U)
+
+#define SYSCON_SYSAHBCLKCTRL0_SWM_MASK           (0x80U)
+#define SYSCON_SYSAHBCLKCTRL0_SWM_SHIFT          (7U)
+
+#define SYSCON_SYSAHBCLKCTRL0_UART0_MASK         (0x4000U)
+#define SYSCON_SYSAHBCLKCTRL0_UART0_SHIFT        (14U)
+
+#define SYSCON_SYSAHBCLKCTRL0_IOCON_SHIFT        (18U)
+#define SYSCON_SYSAHBCLKCTRL0_IOCON_MASK		 (0x1 << SYSCON_SYSAHBCLKCTRL0_IOCON_SHIFT)
+
 #define SYSCON_SYSAHBCLKCTRL0_CTIMER_SHIFT       (25U)
-/*! CTIMER - Enables clock for CTIMER.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_CTIMER(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_CTIMER_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_CTIMER_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_MTB_MASK           (0x4000000U)
-#define SYSCON_SYSAHBCLKCTRL0_MTB_SHIFT          (26U)
-/*! MTB - Enables clock to micro-trace buffer control registers. Turn on this clock when using the
- *    micro-trace buffer for debug purposes.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_MTB(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_MTB_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_MTB_MASK)
+#define SYSCON_SYSAHBCLKCTRL0_CTIMER_MASK		 (0x1 << SYSCON_SYSAHBCLKCTRL0_CTIMER_SHIFT)
+
 #define SYSCON_SYSAHBCLKCTRL0_DAC0_MASK          (0x8000000U)
 #define SYSCON_SYSAHBCLKCTRL0_DAC0_SHIFT         (27U)
-/*! DAC0 - Enables clock for DAC0.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_DAC0(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_DAC0_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_DAC0_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_GPIO_INT_MASK      (0x10000000U)
-#define SYSCON_SYSAHBCLKCTRL0_GPIO_INT_SHIFT     (28U)
-/*! GPIO_INT - Enable clock for GPIO pin interrupt registers
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_GPIO_INT(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_GPIO_INT_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_GPIO_INT_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_DMA_MASK           (0x20000000U)
-#define SYSCON_SYSAHBCLKCTRL0_DMA_SHIFT          (29U)
-/*! DMA - Enables clock for DMA.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_DMA(x)             (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_DMA_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_DMA_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_UART3_MASK         (0x40000000U)
-#define SYSCON_SYSAHBCLKCTRL0_UART3_SHIFT        (30U)
-/*! UART3 - Enables clock for UART3.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_UART3(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_UART3_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_UART3_MASK)
-#define SYSCON_SYSAHBCLKCTRL0_UART4_MASK         (0x80000000U)
-#define SYSCON_SYSAHBCLKCTRL0_UART4_SHIFT        (31U)
-/*! UART4 - Enables clock for UART4.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL0_UART4(x)           (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL0_UART4_SHIFT)) & SYSCON_SYSAHBCLKCTRL0_UART4_MASK)
-/*! @} */
 
-/*! @name SYSAHBCLKCTRL1 - System clock group 1 control register */
-/*! @{ */
-#define SYSCON_SYSAHBCLKCTRL1_CAPT_MASK          (0x1U)
-#define SYSCON_SYSAHBCLKCTRL1_CAPT_SHIFT         (0U)
-/*! CAPT - Enables clock for CAPT.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL1_CAPT(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL1_CAPT_SHIFT)) & SYSCON_SYSAHBCLKCTRL1_CAPT_MASK)
 #define SYSCON_SYSAHBCLKCTRL1_DAC1_MASK          (0x2U)
 #define SYSCON_SYSAHBCLKCTRL1_DAC1_SHIFT         (1U)
-/*! DAC1 - Enables clock for DAC1.
- *  0b0..disable
- *  0b1..enable
- */
-#define SYSCON_SYSAHBCLKCTRL1_DAC1(x)            (((uint32_t)(((uint32_t)(x)) << SYSCON_SYSAHBCLKCTRL1_DAC1_SHIFT)) & SYSCON_SYSAHBCLKCTRL1_DAC1_MASK)
-/*! @} */
 
-/*! @name PRESETCTRL0 - Peripheral reset group 0 control register */
-/*! @{ */
-#define SYSCON_PRESETCTRL0_FLASH_RST_N_MASK      (0x10U)
-#define SYSCON_PRESETCTRL0_FLASH_RST_N_SHIFT     (4U)
-/*! FLASH_RST_N - flash controller reset control
- *  0b0..Assert the flash controller reset.
- *  0b1..Clear the flash controller reset.
- */
-#define SYSCON_PRESETCTRL0_FLASH_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_FLASH_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_FLASH_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_I2C0_RST_N_MASK       (0x20U)
-#define SYSCON_PRESETCTRL0_I2C0_RST_N_SHIFT      (5U)
-/*! I2C0_RST_N - I2C0 reset control
- *  0b0..Assert the I2C0 reset.
- *  0b1..Clear the I2C0 reset.
- */
-#define SYSCON_PRESETCTRL0_I2C0_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_I2C0_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_I2C0_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_GPIO0_RST_N_MASK      (0x40U)
-#define SYSCON_PRESETCTRL0_GPIO0_RST_N_SHIFT     (6U)
-/*! GPIO0_RST_N - GPIO0 reset control
- *  0b0..Assert the GPIO0 reset.
- *  0b1..Clear the GPIO0 reset.
- */
-#define SYSCON_PRESETCTRL0_GPIO0_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_GPIO0_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_GPIO0_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_SWM_RST_N_MASK        (0x80U)
-#define SYSCON_PRESETCTRL0_SWM_RST_N_SHIFT       (7U)
-/*! SWM_RST_N - SWM reset control
- *  0b0..Assert the SWM reset.
- *  0b1..Clear the SWM reset.
- */
-#define SYSCON_PRESETCTRL0_SWM_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_SWM_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_SWM_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_SCT_RST_N_MASK        (0x100U)
-#define SYSCON_PRESETCTRL0_SCT_RST_N_SHIFT       (8U)
-/*! SCT_RST_N - SCT reset control
- *  0b0..Assert the SCT reset.
- *  0b1..Clear the SCT reset.
- */
-#define SYSCON_PRESETCTRL0_SCT_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_SCT_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_SCT_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_WKT_RST_N_MASK        (0x200U)
-#define SYSCON_PRESETCTRL0_WKT_RST_N_SHIFT       (9U)
-/*! WKT_RST_N - Self-wake-up timer (WKT) reset control
- *  0b0..Assert the WKT reset.
- *  0b1..Clear the WKT reset.
- */
-#define SYSCON_PRESETCTRL0_WKT_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_WKT_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_WKT_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_MRT_RST_N_MASK        (0x400U)
-#define SYSCON_PRESETCTRL0_MRT_RST_N_SHIFT       (10U)
-/*! MRT_RST_N - Multi-rate timer (MRT) reset control
- *  0b0..Assert the MRT reset.
- *  0b1..Clear the MRT reset.
- */
-#define SYSCON_PRESETCTRL0_MRT_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_MRT_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_MRT_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_SPI0_RST_N_MASK       (0x800U)
-#define SYSCON_PRESETCTRL0_SPI0_RST_N_SHIFT      (11U)
-/*! SPI0_RST_N - SPI0 reset control
- *  0b0..Assert the SPI0 reset.
- *  0b1..Clear the SPI0 reset.
- */
-#define SYSCON_PRESETCTRL0_SPI0_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_SPI0_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_SPI0_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_SPI1_RST_N_MASK       (0x1000U)
-#define SYSCON_PRESETCTRL0_SPI1_RST_N_SHIFT      (12U)
-/*! SPI1_RST_N - SPI1 reset control
- *  0b0..Assert the SPI1 reset.
- *  0b1..Clear the SPI1 reset.
- */
-#define SYSCON_PRESETCTRL0_SPI1_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_SPI1_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_SPI1_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_CRC_RST_N_MASK        (0x2000U)
-#define SYSCON_PRESETCTRL0_CRC_RST_N_SHIFT       (13U)
-/*! CRC_RST_N - CRC engine reset control
- *  0b0..Assert the CRC reset.
- *  0b1..Clear the CRC reset.
- */
-#define SYSCON_PRESETCTRL0_CRC_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_CRC_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_CRC_RST_N_MASK)
+#define SYSCON_SYSAHBCLKCTRL0_ADC_MASK           (0x1000000U)
+#define SYSCON_SYSAHBCLKCTRL0_ADC_SHIFT          (24U)
+
 #define SYSCON_PRESETCTRL0_UART0_RST_N_MASK      (0x4000U)
 #define SYSCON_PRESETCTRL0_UART0_RST_N_SHIFT     (14U)
-/*! UART0_RST_N - UART0 reset control
- *  0b0..Assert the UART0 reset.
- *  0b1..Clear the UART0 reset.
- */
-#define SYSCON_PRESETCTRL0_UART0_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_UART0_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_UART0_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_UART1_RST_N_MASK      (0x8000U)
-#define SYSCON_PRESETCTRL0_UART1_RST_N_SHIFT     (15U)
-/*! UART1_RST_N - UART1 reset control
- *  0b0..Assert the UART1 reset.
- *  0b1..Clear the UART1 reset.
- */
-#define SYSCON_PRESETCTRL0_UART1_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_UART1_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_UART1_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_UART2_RST_N_MASK      (0x10000U)
-#define SYSCON_PRESETCTRL0_UART2_RST_N_SHIFT     (16U)
-/*! UART2_RST_N - UART2 reset control
- *  0b0..Assert the UART2 reset.
- *  0b1..Clear the UART2 reset.
- */
-#define SYSCON_PRESETCTRL0_UART2_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_UART2_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_UART2_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_IOCON_RST_N_MASK      (0x40000U)
-#define SYSCON_PRESETCTRL0_IOCON_RST_N_SHIFT     (18U)
-/*! IOCON_RST_N - IOCON reset control
- *  0b0..Assert the IOCON reset.
- *  0b1..Clear the IOCON reset.
- */
-#define SYSCON_PRESETCTRL0_IOCON_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_IOCON_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_IOCON_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_ACMP_RST_N_MASK       (0x80000U)
-#define SYSCON_PRESETCTRL0_ACMP_RST_N_SHIFT      (19U)
-/*! ACMP_RST_N - Analog comparator reset control
- *  0b0..Assert the analog comparator reset.
- *  0b1..Clear the analog comparator reset.
- */
-#define SYSCON_PRESETCTRL0_ACMP_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_ACMP_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_ACMP_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_GPIO1_RST_N_MASK      (0x100000U)
-#define SYSCON_PRESETCTRL0_GPIO1_RST_N_SHIFT     (20U)
-/*! GPIO1_RST_N - GPIO1 reset control
- *  0b0..Assert the GPIO1 reset.
- *  0b1..Clear the GPIO1 reset.
- */
-#define SYSCON_PRESETCTRL0_GPIO1_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_GPIO1_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_GPIO1_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_I2C1_RST_N_MASK       (0x200000U)
-#define SYSCON_PRESETCTRL0_I2C1_RST_N_SHIFT      (21U)
-/*! I2C1_RST_N - I2C1 reset control
- *  0b0..Assert the I2C1 reset.
- *  0b1..Clear the I2C1 reset.
- */
-#define SYSCON_PRESETCTRL0_I2C1_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_I2C1_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_I2C1_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_I2C2_RST_N_MASK       (0x400000U)
-#define SYSCON_PRESETCTRL0_I2C2_RST_N_SHIFT      (22U)
-/*! I2C2_RST_N - I2C2 reset control
- *  0b0..Assert the I2C2 reset.
- *  0b1..Clear the I2C2 reset.
- */
-#define SYSCON_PRESETCTRL0_I2C2_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_I2C2_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_I2C2_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_I2C3_RST_N_MASK       (0x800000U)
-#define SYSCON_PRESETCTRL0_I2C3_RST_N_SHIFT      (23U)
-/*! I2C3_RST_N - I2C3 reset control
- *  0b0..Assert the I2C3 reset.
- *  0b1..Clear the I2C3 reset.
- */
-#define SYSCON_PRESETCTRL0_I2C3_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_I2C3_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_I2C3_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_ADC_RST_N_MASK        (0x1000000U)
-#define SYSCON_PRESETCTRL0_ADC_RST_N_SHIFT       (24U)
-/*! ADC_RST_N - ADC reset control
- *  0b0..Assert the ADC reset.
- *  0b1..Clear the ADC reset.
- */
-#define SYSCON_PRESETCTRL0_ADC_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_ADC_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_ADC_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_CTIMER_RST_N_MASK     (0x2000000U)
-#define SYSCON_PRESETCTRL0_CTIMER_RST_N_SHIFT    (25U)
-/*! CTIMER_RST_N - CTIMER reset control
- *  0b0..Assert the CTIMER reset.
- *  0b1..Clear the CTIMER reset.
- */
-#define SYSCON_PRESETCTRL0_CTIMER_RST_N(x)       (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_CTIMER_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_CTIMER_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_DAC0_RST_N_MASK       (0x8000000U)
-#define SYSCON_PRESETCTRL0_DAC0_RST_N_SHIFT      (27U)
-/*! DAC0_RST_N - DAC0 reset control
- *  0b0..Assert the DAC0 reset.
- *  0b1..Clear the DAC0 reset.
- */
-#define SYSCON_PRESETCTRL0_DAC0_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_DAC0_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_DAC0_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_GPIOINT_RST_N_MASK    (0x10000000U)
-#define SYSCON_PRESETCTRL0_GPIOINT_RST_N_SHIFT   (28U)
-/*! GPIOINT_RST_N - GPIOINT reset control
- *  0b0..Assert the GPIOINT reset.
- *  0b1..Clear the GPIOINT reset.
- */
-#define SYSCON_PRESETCTRL0_GPIOINT_RST_N(x)      (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_GPIOINT_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_GPIOINT_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_DMA_RST_N_MASK        (0x20000000U)
-#define SYSCON_PRESETCTRL0_DMA_RST_N_SHIFT       (29U)
-/*! DMA_RST_N - DMA reset control
- *  0b0..Assert the DMA reset.
- *  0b1..Clear the DMA reset.
- */
-#define SYSCON_PRESETCTRL0_DMA_RST_N(x)          (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_DMA_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_DMA_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_UART3_RST_N_MASK      (0x40000000U)
-#define SYSCON_PRESETCTRL0_UART3_RST_N_SHIFT     (30U)
-/*! UART3_RST_N - UART3 reset control
- *  0b0..Assert the UART3 reset.
- *  0b1..Clear the UART3 reset.
- */
-#define SYSCON_PRESETCTRL0_UART3_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_UART3_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_UART3_RST_N_MASK)
-#define SYSCON_PRESETCTRL0_UART4_RST_N_MASK      (0x80000000U)
-#define SYSCON_PRESETCTRL0_UART4_RST_N_SHIFT     (31U)
-/*! UART4_RST_N - UART4 reset control
- *  0b0..Assert the UART4 reset.
- *  0b1..Clear the UART4 reset.
- */
-#define SYSCON_PRESETCTRL0_UART4_RST_N(x)        (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL0_UART4_RST_N_SHIFT)) & SYSCON_PRESETCTRL0_UART4_RST_N_MASK)
-/*! @} */
 
-/*! @name PRESETCTRL1 - Peripheral reset group 1 control register */
-/*! @{ */
-#define SYSCON_PRESETCTRL1_CAPT_RST_N_MASK       (0x1U)
-#define SYSCON_PRESETCTRL1_CAPT_RST_N_SHIFT      (0U)
-/*! CAPT_RST_N - Capacitive touch reset control
- *  0b0..Assert the capacitive touch reset.
- *  0b1..Clear the capacitive touch reset.
+#define SYSCON_PDRUNCFG_ADC_PD_MASK              (0x10U)
+#define SYSCON_PDRUNCFG_ADC_PD_SHIFT             (4U)
+/*! ADC_PD - ADC wake-up configuration
+ *  0b0..powered
+ *  0b1..powered down
  */
-#define SYSCON_PRESETCTRL1_CAPT_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL1_CAPT_RST_N_SHIFT)) & SYSCON_PRESETCTRL1_CAPT_RST_N_MASK)
-#define SYSCON_PRESETCTRL1_DAC1_RST_N_MASK       (0x2U)
-#define SYSCON_PRESETCTRL1_DAC1_RST_N_SHIFT      (1U)
-/*! DAC1_RST_N - DAC1 reset control
- *  0b0..Assert the DAC1 reset.
- *  0b1..Clear the DAC1 reset.
- */
-#define SYSCON_PRESETCTRL1_DAC1_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL1_DAC1_RST_N_SHIFT)) & SYSCON_PRESETCTRL1_DAC1_RST_N_MASK)
-#define SYSCON_PRESETCTRL1_FRG0_RST_N_MASK       (0x8U)
-#define SYSCON_PRESETCTRL1_FRG0_RST_N_SHIFT      (3U)
-/*! FRG0_RST_N - Fractional baud rate generator 0 reset control
- *  0b0..Assert the FRG0 reset.
- *  0b1..Clear the FRG0 reset.
- */
-#define SYSCON_PRESETCTRL1_FRG0_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL1_FRG0_RST_N_SHIFT)) & SYSCON_PRESETCTRL1_FRG0_RST_N_MASK)
-#define SYSCON_PRESETCTRL1_FRG1_RST_N_MASK       (0x10U)
-#define SYSCON_PRESETCTRL1_FRG1_RST_N_SHIFT      (4U)
-/*! FRG1_RST_N - Fractional baud rate generator 1 reset control
- *  0b0..Assert the FRG1 reset.
- *  0b1..Clear the FRG1 reset.
- */
-#define SYSCON_PRESETCTRL1_FRG1_RST_N(x)         (((uint32_t)(((uint32_t)(x)) << SYSCON_PRESETCTRL1_FRG1_RST_N_SHIFT)) & SYSCON_PRESETCTRL1_FRG1_RST_N_MASK)
-/*! @} */
-
-/*! @name FCLKSEL - peripheral clock source select register. FCLK0SEL~FCLK4SEL are for UART0~UART4 clock source select register. FCLK5SEL~FCLK8SEL are for I2C0~I2C3 clock source select register. FCLK9SEL~FCLK10SEL are for SPI0~SPI1 clock source select register. */
-/*! @{ */
-#define SYSCON_FCLKSEL_SEL_MASK                  (0x7U)
-#define SYSCON_FCLKSEL_SEL_SHIFT                 (0U)
-/*! SEL - Peripheral clock source
- *  0b000..FRO
- *  0b001..main clock
- *  0b010..Frg0clk
- *  0b011..Frg1clk
- *  0b100..FRO_DIV
- *  0b101..none
- *  0b110..none
- *  0b111..none
- */
-#define SYSCON_FCLKSEL_SEL(x)                    (((uint32_t)(((uint32_t)(x)) << SYSCON_FCLKSEL_SEL_SHIFT)) & SYSCON_FCLKSEL_SEL_MASK)
-/*! @} */
-
-/* The count of SYSCON_FCLKSEL */
-#define SYSCON_FCLKSEL_COUNT                     (11U)
-
-/*! @name FRG_FRGDIV - fractional generator N divider value register */
-/*! @{ */
-#define SYSCON_FRG_FRGDIV_DIV_MASK               (0xFFU)
-#define SYSCON_FRG_FRGDIV_DIV_SHIFT              (0U)
-/*! DIV - Denominator of the fractional divider. DIV is equal to the programmed value +1. Always set
- *    to 0xFF to use with the fractional baud rate generator.
- */
-#define SYSCON_FRG_FRGDIV_DIV(x)                 (((uint32_t)(((uint32_t)(x)) << SYSCON_FRG_FRGDIV_DIV_SHIFT)) & SYSCON_FRG_FRGDIV_DIV_MASK)
-/*! @} */
-
-/* The count of SYSCON_FRG_FRGDIV */
-#define SYSCON_FRG_FRGDIV_COUNT                  (2U)
-
-/*! @name FRG_FRGMULT - fractional generator N multiplier value register */
-/*! @{ */
-#define SYSCON_FRG_FRGMULT_MULT_MASK             (0xFFU)
-#define SYSCON_FRG_FRGMULT_MULT_SHIFT            (0U)
-/*! MULT - Numerator of the fractional divider. MULT is equal to the programmed value.
- */
-#define SYSCON_FRG_FRGMULT_MULT(x)               (((uint32_t)(((uint32_t)(x)) << SYSCON_FRG_FRGMULT_MULT_SHIFT)) & SYSCON_FRG_FRGMULT_MULT_MASK)
-/*! @} */
-
-/* The count of SYSCON_FRG_FRGMULT */
-#define SYSCON_FRG_FRGMULT_COUNT                 (2U)
-
-/*! @name FRG_FRGCLKSEL - FRG N clock source select register */
-/*! @{ */
-#define SYSCON_FRG_FRGCLKSEL_SEL_MASK            (0x3U)
-#define SYSCON_FRG_FRGCLKSEL_SEL_SHIFT           (0U)
-/*! SEL - Clock source for frgN_src clock
- *  0b00..FRO
- *  0b01..main clock
- *  0b10..sys pll
- *  0b11..None
- */
-#define SYSCON_FRG_FRGCLKSEL_SEL(x)              (((uint32_t)(((uint32_t)(x)) << SYSCON_FRG_FRGCLKSEL_SEL_SHIFT)) & SYSCON_FRG_FRGCLKSEL_SEL_MASK)
-/*! @} */
-
-/* The count of SYSCON_FRG_FRGCLKSEL */
-#define SYSCON_FRG_FRGCLKSEL_COUNT               (2U)
-
-/*! @name CLKOUTSEL - CLKOUT clock source select register */
-/*! @{ */
-#define SYSCON_CLKOUTSEL_SEL_MASK                (0x7U)
-#define SYSCON_CLKOUTSEL_SEL_SHIFT               (0U)
-/*! SEL - CLKOUT clock source
- *  0b000..FRO
- *  0b001..main clock
- *  0b010..sys pll
- *  0b011..external clock
- *  0b100..Watchdog oscillator
- *  0b101..None
- *  0b110..None
- *  0b111..None
- */
-#define SYSCON_CLKOUTSEL_SEL(x)                  (((uint32_t)(((uint32_t)(x)) << SYSCON_CLKOUTSEL_SEL_SHIFT)) & SYSCON_CLKOUTSEL_SEL_MASK)
-/*! @} */
-
-/*! @name CLKOUTDIV - CLKOUT clock divider registers */
-/*! @{ */
-#define SYSCON_CLKOUTDIV_DIV_MASK                (0xFFU)
-#define SYSCON_CLKOUTDIV_DIV_SHIFT               (0U)
-/*! DIV - CLKOUT clock divider values 0: Disable CLKOUT clock divider. 1: Divide by 1. to 255: Divide by 255.
- */
-#define SYSCON_CLKOUTDIV_DIV(x)                  (((uint32_t)(((uint32_t)(x)) << SYSCON_CLKOUTDIV_DIV_SHIFT)) & SYSCON_CLKOUTDIV_DIV_MASK)
-/*! @} */
 
 #define SYSCON_PDAWAKECFG_DAC0_MASK              (0x2000U)
 #define SYSCON_PDAWAKECFG_DAC0_SHIFT             (13U)
@@ -664,7 +184,7 @@ typedef struct
 /** ADC - Register Layout Typedef */
 typedef struct {
   __IO uint32_t CTRL;                              /**< ADC Control register. Contains the clock divide value, resolution selection, sampling time selection, and mode controls., offset: 0x0 */
-       uint8_t RESERVED_0[4];
+  	  uint8_t RESERVED_0[4];
   __IO uint32_t SEQ_CTRL[2];                       /**< ADC Conversion Sequence-n control register: Controls triggering and channel selection for conversion sequence-n. Also specifies interrupt mode for sequence-n., array offset: 0x8, array step: 0x4 */
   __I  uint32_t SEQ_GDAT[2];                       /**< ADC Sequence-n Global Data register. This register contains the result of the most recent ADC conversion performed under sequence-n., array offset: 0x10, array step: 0x4 */
        uint8_t RESERVED_1[8];
@@ -1396,52 +916,6 @@ typedef struct {
 /* ----------------------------------------------------------------------------
    -- DAC Peripheral Access Layer
    ---------------------------------------------------------------------------- */
-/** DAC - Register Layout Typedef */
-typedef struct
-{
-  __IO uint32_t CR;                                /**< D/A Converter Register. This register contains the digital value to be converted to analog and a power control bit., offset: 0x0 */
-  __IO uint32_t CTRL;                              /**< DAC Control register. This register controls DMA and timer operation., offset: 0x4 */
-  __IO uint32_t CNTVAL;                            /**< DAC Counter Value register. This register contains the reload value for the DAC DMA/Interrupt timer., offset: 0x8 */
-} DAC_Type;
-
-/*! @name CR - D/A Converter Register */
-#define DAC_CR_VALUE_MASK                        (0xFFC0U)
-#define DAC_CR_VALUE_SHIFT                       (6U)
-#define DAC_CR_VALUE(x)                          (((uint32_t)(((uint32_t)(x)) << DAC_CR_VALUE_SHIFT)) & DAC_CR_VALUE_MASK)
-#define DAC_CR_BIAS_MASK                         (0x10000U)
-#define DAC_CR_BIAS_SHIFT                        (16U)
-#define DAC_CR_BIAS(x)                           (((uint32_t)(((uint32_t)(x)) << DAC_CR_BIAS_SHIFT)) & DAC_CR_BIAS_MASK)
-
-/*! @name CTRL - DAC Control register */
-#define DAC_CTRL_INT_DMA_REQ_MASK                (0x1U)
-#define DAC_CTRL_INT_DMA_REQ_SHIFT               (0U)
-#define DAC_CTRL_INT_DMA_REQ(x)                  (((uint32_t)(((uint32_t)(x)) << DAC_CTRL_INT_DMA_REQ_SHIFT)) & DAC_CTRL_INT_DMA_REQ_MASK)
-#define DAC_CTRL_DBLBUF_ENA_MASK                 (0x2U)
-#define DAC_CTRL_DBLBUF_ENA_SHIFT                (1U)
-#define DAC_CTRL_DBLBUF_ENA(x)                   (((uint32_t)(((uint32_t)(x)) << DAC_CTRL_DBLBUF_ENA_SHIFT)) & DAC_CTRL_DBLBUF_ENA_MASK)
-#define DAC_CTRL_CNT_ENA_MASK                    (0x4U)
-#define DAC_CTRL_CNT_ENA_SHIFT                   (2U)
-#define DAC_CTRL_CNT_ENA(x)                      (((uint32_t)(((uint32_t)(x)) << DAC_CTRL_CNT_ENA_SHIFT)) & DAC_CTRL_CNT_ENA_MASK)
-#define DAC_CTRL_DMA_ENA_MASK                    (0x8U)
-#define DAC_CTRL_DMA_ENA_SHIFT                   (3U)
-#define DAC_CTRL_DMA_ENA(x)                      (((uint32_t)(((uint32_t)(x)) << DAC_CTRL_DMA_ENA_SHIFT)) & DAC_CTRL_DMA_ENA_MASK)
-
-/*! @name CNTVAL - DAC Counter Value register */
-#define DAC_CNTVAL_VALUE_MASK                    (0xFFFFU)
-#define DAC_CNTVAL_VALUE_SHIFT                   (0U)
-#define DAC_CNTVAL_VALUE(x)                      (((uint32_t)(((uint32_t)(x)) << DAC_CNTVAL_VALUE_SHIFT)) & DAC_CNTVAL_VALUE_MASK)
-
-/* DAC - Peripheral instance base addresses */
-#define DAC0_BASE                                (0x40014000u)
-#define DAC0                                     ((DAC_Type *)DAC0_BASE)
-#define DAC1_BASE                                (0x40018000u)
-#define DAC1                                     ((DAC_Type *)DAC1_BASE)
-#define DAC_BASE_ADDRS                           { DAC0_BASE, DAC1_BASE }
-#define DAC_BASE_PTRS                            { DAC0, DAC1 }
-
-
-
-
 /** Interrupt Number Definitions */
 #define NUMBER_OF_INT_VECTORS 48                 /**< Number of interrupts in the Vector table */
 
@@ -1494,8 +968,11 @@ typedef enum IRQn {
 /*!
  * @}
  */ /* end of group Interrupt_vector_numbers */
-typedef struct
-{
+
+/* ----------------------------------------------------------------------------
+   -- GPIO --
+   ---------------------------------------------------------------------------- */
+typedef struct {
   __IO uint8_t B[2][32];
        uint8_t RESERVED_0[4032];
   __IO uint32_t W[2][32];
@@ -1521,99 +998,173 @@ typedef struct
   __O  uint32_t DIRNOT[2];
 } GPIO_Type;
 
-#define	 GPIO  		( (GPIO_Type* ) 0xA0000000UL )
+#define	 GPIO_REG  		( (GPIO_Type *) 0xA0000000UL )
+
+
+/* ----------------------------------------------------------------------------
+   -- SCTimer --
+   ---------------------------------------------------------------------------- */
+
+struct SCT_Type {
+	__IO uint32_t CONFIG;       // 0x000
+	__IO uint32_t CTRL;         // 0x004
+	__IO uint32_t LIMIT;        // 0x008
+	__IO uint32_t HALT;         // 0x00C
+	__IO uint32_t STOP;         // 0x010
+	__IO uint32_t START;        // 0x014
+
+    uint32_t RESERVED_0[10];        // 0x018 - 0x03C
+
+    __IO uint32_t COUNT;        // 0x040
+    __IO uint32_t STATE;        // 0x044
+    __I  uint32_t INPUT;        // 0x048
+    __IO uint32_t REGMODE;      // 0x04C
+    __IO uint32_t OUTPUT;       // 0x050
+    __IO uint32_t OUTPUTDIRCTRL;// 0x054
+    __IO uint32_t RES;          // 0x058
+    __IO uint32_t DMAREQ0;      // 0x05C
+    __IO uint32_t DMAREQ1;      // 0x060
+
+    uint32_t RESERVED_1[35];        // 0x064 - 0x0EC
+
+    __IO uint32_t EVEN;         // 0x0F0
+    __IO uint32_t EVFLAG;       // 0x0F4
+    __IO uint32_t CONEN;        // 0x0F8
+    __IO uint32_t CONFLAG;      // 0x0FC
+
+    __IO uint32_t MATCH[8];     // 0x100
+    uint32_t RESERVED_2[56];        // 0x120 - 0x1FC
+
+    __IO uint32_t MATCHREL[8];  // 0x200
+    uint32_t RESERVED_3[56];        // 0x220 - 0x2FC
+
+    struct {
+    	__IO uint32_t STATE;
+    	__IO uint32_t CTRL;
+    } EV[8];                        // 0x300
+
+    uint32_t RESERVED_4[112];       // 0x340 - 0x4FC
+
+    struct {
+    	__IO uint32_t SET;
+    	__IO uint32_t CLR;
+    } OUT[10];                      // 0x500
+};
+
+// Definición de la macro casteada a la dirección base
+#define LPC_SCT ((SCT_Type *) 0x50004000U)
+
+
+/* ----------------------------------------------------------------------------
+   -- Systick --
+   ---------------------------------------------------------------------------- */
+
+typedef struct {
+	union {
+		struct {
+			uint32_t	_enable		:1;
+			uint32_t	_tickint	:1;
+			uint32_t	_clksource	:1;
+			uint32_t	_reserved1	:13;
+			uint32_t	_countflag	:1;
+			uint32_t	_reserved2	:15;
+		};
+
+		uint32_t	    W_syst_csr;
+	};
+
+	uint32_t	        _syst_rvr;
+	uint32_t	        _syst_cvr;
+	uint32_t	        _syst_calib;
+
+} SysTick_t;
+
+#define SysTick    ( (SysTick_t *) 0xE000E010UL)   /*!< SysTick configuration struct */
+//#define SysTick    ( (SysTick_t *) 0xE000E010UL)   /*!< SysTick configuration struct */
+
+
+#define   SYST_CSR		SysTick-> W_syst_csr
+	#define   SYST_CSR_ENABLE		SysTick-> _enable
+	#define   SYST_CSR_TICKINT		SysTick->  _tickint
+	#define   SYST_CSR_CLKSOURCE	SysTick-> _clksource
+	#define   SYST_CSR_COUNTFLAG	SysTick-> _countflag
+#define SYST_RVR		SysTick->_syst_rvr
+#define SYST_CVR 		SysTick->_syst_cvr
+#define SYST_CALIB	SysTick->_syst_calib
+
+
+/* ----------------------------------------------------------------------------
+   -- C-Timer --
+   ---------------------------------------------------------------------------- */
+#define	__CTimer_MAX_MR		4
+//#define	__CTimer_MAX_CR		3
+#define	__CTimer_MAX_CR		4
+#define	__CTimer_MAX_MSR	4
+
+typedef struct {
+	__IO uint32_t	IR;						// Interrupt Register.
+	__IO uint32_t 	TCR;					// Timer Control Register.
+	__IO uint32_t 	TC;						// Timer Counter.
+	__IO uint32_t 	PR;						// Prescale Register.
+	__IO uint32_t 	PC;						// Prescale Counter.
+	__IO uint32_t 	MCR;					// Match Control Register.
+	__IO uint32_t 	MR[__CTimer_MAX_MR];	// Match Registers.
+	__IO uint32_t 	CCR;					// Capture Control Register.
+	__I  uint32_t 	CR[__CTimer_MAX_CR];	// Capture Register.
+											// OJO QUE HAY 1 MÁS, POR MÁS DE QUE POR HW HAYAN 3.
+	__IO uint32_t 	EMR;					// External Match Register.
+	__I	 uint32_t	__RESERVED[12];
+	__IO uint32_t 	CTCR;					// Count Control Register.
+	__IO uint32_t 	PWMC;					// PWM  Control Register.
+	__IO uint32_t 	MSR[__CTimer_MAX_MSR];	// Match Shadow Registers.
+} CTimer_t;
+
+/* CTIMER - Base Address in Memory */
+#define		CTIMER_BASE		(0x40038000u)
+/* CTIMER - Pointer of register in Memory */
+#define		CTIMER			((__IO CTimer_t *) CTIMER_BASE)
+
+/*****************
+ ******I2C*******
+******************/
+
+struct I2C_Type{
+	__IO uint32_t CFG;
+	__IO uint32_t STAT;
+	__IO uint32_t INTENSET;
+	__O uint32_t INTENCLR;
+	__IO uint32_t TIMEOUT;
+	__IO uint32_t CLKDIV;
+	__I uint32_t INTSTAT;
+	uint32_t RESERVED0;
+	__IO uint32_t MSTCTL;
+	__IO uint32_t MSTTIME;
+	__IO uint32_t MSTDAT;
+	 uint32_t RESERVED1[5];
+	__IO uint32_t SLVCTL;
+	__IO uint32_t SLVDAT;
+	__IO uint32_t SLVADR[4];
+	__IO uint32_t SLVQUAL0;
+	uint32_t RESERVED2[9];
+	__I uint32_t MONRXDAT;
+};
+#define LPC_I2C0 ((I2C_Type *)0x40050000U)
+#define LPC_I2C1 ((I2C_Type *)0x40054000U)
+#define LPC_I2C2 ((I2C_Type *)0x40058000U)
+#define LPC_I2C3 ((I2C_Type *)0x4005C000U)
+
+#ifndef LPC_I2C
+#define LPC_I2C LPC_I2C0
+#endif
 
 /**
   \brief  Structure type to access the System Timer (SysTick).
  */
-typedef struct
-{
-  __IO uint32_t CTRL;                   /*!< Offset: 0x000 (R/W)  SysTick Control and Status Register */
-  __IO uint32_t RELOAD;                   /*!< Offset: 0x004 (R/W)  SysTick Reload Value Register */
-  __IO uint32_t CURR;                    /*!< Offset: 0x008 (R/W)  SysTick Current Value Register */
-  __I  uint32_t CALIB;                  /*!< Offset: 0x00C (R/ )  SysTick Calibration Register */
-} SysTick_Type;
-
-/** \brief SysTick Control / Status Register Definitions */
-#define SysTick_CTRL_COUNTFLAG_Pos         16U                                            /*!< SysTick CTRL: COUNTFLAG Position */
-#define SysTick_CTRL_COUNTFLAG_Msk         (1UL << SysTick_CTRL_COUNTFLAG_Pos)            /*!< SysTick CTRL: COUNTFLAG Mask */
-
-#define SysTick_CTRL_CLKSOURCE_Pos          2U                                            /*!< SysTick CTRL: CLKSOURCE Position */
-#define SysTick_CTRL_CLKSOURCE_Msk         (1UL << SysTick_CTRL_CLKSOURCE_Pos)            /*!< SysTick CTRL: CLKSOURCE Mask */
-
-#define SysTick_CTRL_TICKINT_Pos            1U                                            /*!< SysTick CTRL: TICKINT Position */
-#define SysTick_CTRL_TICKINT_Msk           (1UL << SysTick_CTRL_TICKINT_Pos)              /*!< SysTick CTRL: TICKINT Mask */
-
-#define SysTick_CTRL_ENABLE_Pos             0U                                            /*!< SysTick CTRL: ENABLE Position */
-#define SysTick_CTRL_ENABLE_Msk            (1UL /*<< SysTick_CTRL_ENABLE_Pos*/)           /*!< SysTick CTRL: ENABLE Mask */
-
-/** \brief SysTick Reload Register Definitions */
-#define SysTick_LOAD_RELOAD_Pos             0U                                            /*!< SysTick LOAD: RELOAD Position */
-#define SysTick_LOAD_RELOAD_Msk            (0xFFFFFFUL /*<< SysTick_LOAD_RELOAD_Pos*/)    /*!< SysTick LOAD: RELOAD Mask */
-
-/** \brief SysTick Current Register Definitions */
-#define SysTick_VAL_CURRENT_Pos             0U                                            /*!< SysTick VAL: CURRENT Position */
-#define SysTick_VAL_CURRENT_Msk            (0xFFFFFFUL /*<< SysTick_VAL_CURRENT_Pos*/)    /*!< SysTick VAL: CURRENT Mask */
-
-/** \brief SysTick Calibration Register Definitions */
-#define SysTick_CALIB_NOREF_Pos            31U                                            /*!< SysTick CALIB: NOREF Position */
-#define SysTick_CALIB_NOREF_Msk            (1UL << SysTick_CALIB_NOREF_Pos)               /*!< SysTick CALIB: NOREF Mask */
-
-#define SysTick_CALIB_SKEW_Pos             30U                                            /*!< SysTick CALIB: SKEW Position */
-#define SysTick_CALIB_SKEW_Msk             (1UL << SysTick_CALIB_SKEW_Pos)                /*!< SysTick CALIB: SKEW Mask */
-
-#define SysTick_CALIB_TENMS_Pos             0U                                            /*!< SysTick CALIB: TENMS Position */
-#define SysTick_CALIB_TENMS_Msk            (0xFFFFFFUL /*<< SysTick_CALIB_TENMS_Pos*/)    /*!< SysTick CALIB: TENMS Mask */
-
-#define SysTick    ( (SysTick_Type *) 0xE000E010UL)   /*!< SysTick configuration struct */
-
-
-/*@} end of group CMSIS_SysTick */
-
-/*
- * SysTick con campo de bits
- * **/
-typedef struct
-{
-	union{
-		__IO uint32_t SYST_CSR;
-		struct{
-			__IO uint32_t ENABLE:1;
-			__IO uint32_t TICKINT:1;
-			__IO uint32_t CLKSOURCE:1;
-			__IO uint32_t RESERVED0:13; // bits 3 al 15
-			__IO uint32_t COUNTFLAG:1;
-			__IO uint32_t RESRVED1:15; // bits 17 al 31
-		}bits;
-	};
-  __IO uint32_t SYST_RVR;                   /*!< Offset: 0x000 (R/W)  SysTick Control and Status Register */
-  __IO uint32_t SYST_CVR;                   /*!< Offset: 0x004 (R/W)  SysTick Reload Value Register */
-  __I uint32_t SYST_CALIB;                    /*!< Offset: 0x008 (R/W)  SysTick Current Value Register */
-} SysTick_t;
-
-#define SYSTICK    ( (SysTick_t *) 0xE000E010UL)   /*!< SysTick configuration struct */
-
-#define SYST_CSR	SYSTICK->SYST_CSR
-#define ENABLE		SYSTICK->bits.ENABLE
-#define TICKINT		SYSTICK->bits.TICKINT
-#define CLKSOURCE	SYSTICK->bits.CLKSOURCE
-#define COUNTFLAG	SYSTICK->bits.COUNTFLAG
-#define SYST_RVR	SYSTICK->SYST_RVR
-#define SYST_CVR	SYSTICK->SYST_CVR
-#define SYST_CALIB	SYSTICK->SYST_CALIB
-
-/**
- * Fin SysTick con campos de bits
- * */
-
-#define FREQ_CLOCK	(30000000UL)
 
 /** IOCON - Register Layout Typedef */
 typedef struct {
   __IO uint32_t PIO[56];                           /**< Digital I/O control for pins PIO0_17..Digital I/O control for pins PIO1_10, array offset: 0x0, array step: 0x4 */
 } IOCON_Type;
-
-
 /* IOCON - Peripheral instance base addresses */
 /** Peripheral IOCON base address */
 #define IOCON_BASE                               (0x40044000u)
@@ -1623,27 +1174,6 @@ typedef struct {
 #define IOCON_BASE_ADDRS                         { IOCON_BASE }
 /** Array initializer of IOCON peripheral base pointers */
 #define IOCON_BASE_PTRS                          { IOCON }
-
-#define IOCON_PIO_MODE_MASK                      (0x18U)
-#define IOCON_PIO_MODE_SHIFT                     (3U)
-/*! MODE - Selects function mode (on-chip pull-up/pull-down resistor control).
- *  0b00..Inactive. Inactive (no pull-down/pull-up resistor enabled).
- *  0b01..Pull-down. Pull-down resistor enabled.
- *  0b10..Pull-up. Pull-up resistor enabled.
- *  0b11..Repeater. Repeater mode.
-*/
-#define IOCON_PIO_MODE(x)   (((uint32_t)(((uint32_t)(x)) << IOCON_PIO_MODE_SHIFT)) & IOCON_PIO_MODE_MASK)
-
-#define IOCON_PIO_OD_MASK                        (0x400U)
-#define IOCON_PIO_OD_SHIFT                       (10U)
-/*! OD - Open-drain mode.
- *  0b0..Disable.
- *  0b1..Open-drain mode enabled. Remark: This is not a true open-drain mode.
- */
-#define IOCON_PIO_OD(x)    (((uint32_t)(((uint32_t)(x)) << IOCON_PIO_OD_SHIFT)) & IOCON_PIO_OD_MASK)
-
-
-
 
 /////////////////////////////
 /** USART - Register Layout Typedef */
@@ -1701,14 +1231,12 @@ typedef struct
         uint32_t RSERVED1[31U];
   __IO uint32_t ISPR[1U];               /*!< Offset: 0x100 (R/W)  Interrupt Set Pending Register */
         uint32_t RESERVED2[31U];
+//  __IO  uint32_t ICPR[1U];
+        // TODO: revisar si este nuevo campo "ICPR" va o no...
   __IO uint32_t RESERVED3[31U];
         uint32_t RESERVED4[64U];
   __IO uint32_t IP[8U];                 /*!< Offset: 0x300 (R/W)  Interrupt Priority Register */
 }NVIC_Type;
-
-
-// Macro de lso bits individuales
-#define NVIC_PININT0_BIT 24U
 
 /* Memory mapping of Core Hardware */
 #define SCS_BASE            (0xE000E000UL)                            /*!< System Control Space Base Address */
@@ -1753,6 +1281,19 @@ typedef struct {
   __IO uint32_t PINENABLE0;                        /**< Pin enable register 0. Enables fixed-pin functions ACMP_I0, ACMP_I1, SWCLK, SWDIO, XTALIN, XTALOUT, RESET, CLKIN, VDDCMP and so on., offset: 0x1C0 */
   __IO uint32_t PINENABLE1;                        /**< Pin enable register 1. Enables fixed-pin functions CAPT_X4, CAPT_X5, CAPT_X6, CAPT_X7, CAPT_X8, CAPT_X4, CAPT_YL and CAPT_YH., offset: 0x1C4 */
 } SWM_Type;
+
+// Offset entre bits del PORT0 y PORT1
+#define __PINASSIGN_PORT_OFFSET					0x20
+
+// Offset del bit correspondiente de los TO_MATx
+#define __PINASSIGN13_TO_MAT_0_OFFSET			8
+#define __PINASSIGN13_TO_MAT_1_OFFSET			16
+#define __PINASSIGN13_TO_MAT_2_OFFSET			24
+#define __PINASSIGN14_TO_MAT_3_OFFSET			0
+
+#define __PINASSIGN14_TO_CAP_0_OFFSET			8
+#define __PINASSIGN14_TO_CAP_1_OFFSET			16
+#define __PINASSIGN14_TO_CAP_2_OFFSET			24
 
 /* ----------------------------------------------------------------------------
    -- SWM Register Masks
@@ -2582,16 +2123,9 @@ typedef struct {
  * @}
  */ /* end of group SWM_Peripheral_Access_Layer */
 
-/* ----------------------------------------------------------------------------
-   -- PINT Peripheral Access Layer
-   ---------------------------------------------------------------------------- */
-
 /*!
- * @addtogroup PINT_Peripheral_Access_Layer PINT Peripheral Access Layer
- * @{
- */
-
-/** PINT - Register Layout Typedef */
+ * @}
+ */ /* end of group SWM_Peripheral_Access_Layer */
 typedef struct {
   __IO uint32_t ISEL;                              /**< Pin Interrupt Mode register, offset: 0x0 */
   __IO uint32_t IENR;                              /**< Pin interrupt level or rising edge interrupt enable register, offset: 0x4 */
@@ -2608,601 +2142,23 @@ typedef struct {
   __IO uint32_t PMCFG;                             /**< Pattern match interrupt bit slice configuration register, offset: 0x30 */
 } PINT_Type;
 
-/* ----------------------------------------------------------------------------
-   -- PINT Register Masks
-   ---------------------------------------------------------------------------- */
-
-/*!
- * @addtogroup PINT_Register_Masks PINT Register Masks
- * @{
- */
-
-/*! @name ISEL - Pin Interrupt Mode register */
-/*! @{ */
-#define PINT_ISEL_PMODE_MASK                     (0xFFU)
-#define PINT_ISEL_PMODE_SHIFT                    (0U)
-/*! PMODE - Selects the interrupt mode for each pin interrupt. Bit n configures the pin interrupt
- *    selected in PINTSELn. 0 = Edge sensitive 1 = Level sensitive
- */
-#define PINT_ISEL_PMODE(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_ISEL_PMODE_SHIFT)) & PINT_ISEL_PMODE_MASK)
-/*! @} */
-
-/*! @name IENR - Pin interrupt level or rising edge interrupt enable register */
-/*! @{ */
-#define PINT_IENR_ENRL_MASK                      (0xFFU)
-#define PINT_IENR_ENRL_SHIFT                     (0U)
-/*! ENRL - Enables the rising edge or level interrupt for each pin interrupt. Bit n configures the
- *    pin interrupt selected in PINTSELn. 0 = Disable rising edge or level interrupt. 1 = Enable
- *    rising edge or level interrupt.
- */
-#define PINT_IENR_ENRL(x)                        (((uint32_t)(((uint32_t)(x)) << PINT_IENR_ENRL_SHIFT)) & PINT_IENR_ENRL_MASK)
-/*! @} */
-
-/*! @name SIENR - Pin interrupt level or rising edge interrupt set register */
-/*! @{ */
-#define PINT_SIENR_SETENRL_MASK                  (0xFFU)
-#define PINT_SIENR_SETENRL_SHIFT                 (0U)
-/*! SETENRL - Ones written to this address set bits in the IENR, thus enabling interrupts. Bit n
- *    sets bit n in the IENR register. 0 = No operation. 1 = Enable rising edge or level interrupt.
- */
-#define PINT_SIENR_SETENRL(x)                    (((uint32_t)(((uint32_t)(x)) << PINT_SIENR_SETENRL_SHIFT)) & PINT_SIENR_SETENRL_MASK)
-/*! @} */
-
-/*! @name CIENR - Pin interrupt level (rising edge interrupt) clear register */
-/*! @{ */
-#define PINT_CIENR_CENRL_MASK                    (0xFFU)
-#define PINT_CIENR_CENRL_SHIFT                   (0U)
-/*! CENRL - Ones written to this address clear bits in the IENR, thus disabling the interrupts. Bit
- *    n clears bit n in the IENR register. 0 = No operation. 1 = Disable rising edge or level
- *    interrupt.
- */
-#define PINT_CIENR_CENRL(x)                      (((uint32_t)(((uint32_t)(x)) << PINT_CIENR_CENRL_SHIFT)) & PINT_CIENR_CENRL_MASK)
-/*! @} */
-
-/*! @name IENF - Pin interrupt active level or falling edge interrupt enable register */
-/*! @{ */
-#define PINT_IENF_ENAF_MASK                      (0xFFU)
-#define PINT_IENF_ENAF_SHIFT                     (0U)
-/*! ENAF - Enables the falling edge or configures the active level interrupt for each pin interrupt.
- *    Bit n configures the pin interrupt selected in PINTSELn. 0 = Disable falling edge interrupt
- *    or set active interrupt level LOW. 1 = Enable falling edge interrupt enabled or set active
- *    interrupt level HIGH.
- */
-#define PINT_IENF_ENAF(x)                        (((uint32_t)(((uint32_t)(x)) << PINT_IENF_ENAF_SHIFT)) & PINT_IENF_ENAF_MASK)
-/*! @} */
-
-/*! @name SIENF - Pin interrupt active level or falling edge interrupt set register */
-/*! @{ */
-#define PINT_SIENF_SETENAF_MASK                  (0xFFU)
-#define PINT_SIENF_SETENAF_SHIFT                 (0U)
-/*! SETENAF - Ones written to this address set bits in the IENF, thus enabling interrupts. Bit n
- *    sets bit n in the IENF register. 0 = No operation. 1 = Select HIGH-active interrupt or enable
- *    falling edge interrupt.
- */
-#define PINT_SIENF_SETENAF(x)                    (((uint32_t)(((uint32_t)(x)) << PINT_SIENF_SETENAF_SHIFT)) & PINT_SIENF_SETENAF_MASK)
-/*! @} */
-
-/*! @name CIENF - Pin interrupt active level or falling edge interrupt clear register */
-/*! @{ */
-#define PINT_CIENF_CENAF_MASK                    (0xFFU)
-#define PINT_CIENF_CENAF_SHIFT                   (0U)
-/*! CENAF - Ones written to this address clears bits in the IENF, thus disabling interrupts. Bit n
- *    clears bit n in the IENF register. 0 = No operation. 1 = LOW-active interrupt selected or
- *    falling edge interrupt disabled.
- */
-#define PINT_CIENF_CENAF(x)                      (((uint32_t)(((uint32_t)(x)) << PINT_CIENF_CENAF_SHIFT)) & PINT_CIENF_CENAF_MASK)
-/*! @} */
-
-/*! @name RISE - Pin interrupt rising edge register */
-/*! @{ */
-#define PINT_RISE_RDET_MASK                      (0xFFU)
-#define PINT_RISE_RDET_SHIFT                     (0U)
-/*! RDET - Rising edge detect. Bit n detects the rising edge of the pin selected in PINTSELn. Read
- *    0: No rising edge has been detected on this pin since Reset or the last time a one was written
- *    to this bit. Write 0: no operation. Read 1: a rising edge has been detected since Reset or the
- *    last time a one was written to this bit. Write 1: clear rising edge detection for this pin.
- */
-#define PINT_RISE_RDET(x)                        (((uint32_t)(((uint32_t)(x)) << PINT_RISE_RDET_SHIFT)) & PINT_RISE_RDET_MASK)
-/*! @} */
-
-/*! @name FALL - Pin interrupt falling edge register */
-/*! @{ */
-#define PINT_FALL_FDET_MASK                      (0xFFU)
-#define PINT_FALL_FDET_SHIFT                     (0U)
-/*! FDET - Falling edge detect. Bit n detects the falling edge of the pin selected in PINTSELn. Read
- *    0: No falling edge has been detected on this pin since Reset or the last time a one was
- *    written to this bit. Write 0: no operation. Read 1: a falling edge has been detected since Reset or
- *    the last time a one was written to this bit. Write 1: clear falling edge detection for this
- *    pin.
- */
-#define PINT_FALL_FDET(x)                        (((uint32_t)(((uint32_t)(x)) << PINT_FALL_FDET_SHIFT)) & PINT_FALL_FDET_MASK)
-/*! @} */
-
-/*! @name IST - Pin interrupt status register */
-/*! @{ */
-#define PINT_IST_PSTAT_MASK                      (0xFFU)
-#define PINT_IST_PSTAT_SHIFT                     (0U)
-/*! PSTAT - Pin interrupt status. Bit n returns the status, clears the edge interrupt, or inverts
- *    the active level of the pin selected in PINTSELn. Read 0: interrupt is not being requested for
- *    this interrupt pin. Write 0: no operation. Read 1: interrupt is being requested for this
- *    interrupt pin. Write 1 (edge-sensitive): clear rising- and falling-edge detection for this pin.
- *    Write 1 (level-sensitive): switch the active level for this pin (in the IENF register).
- */
-#define PINT_IST_PSTAT(x)                        (((uint32_t)(((uint32_t)(x)) << PINT_IST_PSTAT_SHIFT)) & PINT_IST_PSTAT_MASK)
-/*! @} */
-
-/*! @name PMCTRL - Pattern match interrupt control register */
-/*! @{ */
-#define PINT_PMCTRL_SEL_PMATCH_MASK              (0x1U)
-#define PINT_PMCTRL_SEL_PMATCH_SHIFT             (0U)
-/*! SEL_PMATCH - Specifies whether the 8 pin interrupts are controlled by the pin interrupt function or by the pattern match function.
- *  0b0..Pin interrupt. Interrupts are driven in response to the standard pin interrupt function.
- *  0b1..Pattern match. Interrupts are driven in response to pattern matches.
- */
-#define PINT_PMCTRL_SEL_PMATCH(x)                (((uint32_t)(((uint32_t)(x)) << PINT_PMCTRL_SEL_PMATCH_SHIFT)) & PINT_PMCTRL_SEL_PMATCH_MASK)
-#define PINT_PMCTRL_ENA_RXEV_MASK                (0x2U)
-#define PINT_PMCTRL_ENA_RXEV_SHIFT               (1U)
-/*! ENA_RXEV - Enables the RXEV output to the CPU and/or to a GPIO output when the specified boolean expression evaluates to true.
- *  0b0..Disabled. RXEV output to the CPU is disabled.
- *  0b1..Enabled. RXEV output to the CPU is enabled.
- */
-#define PINT_PMCTRL_ENA_RXEV(x)                  (((uint32_t)(((uint32_t)(x)) << PINT_PMCTRL_ENA_RXEV_SHIFT)) & PINT_PMCTRL_ENA_RXEV_MASK)
-#define PINT_PMCTRL_PMAT_MASK                    (0xFF000000U)
-#define PINT_PMCTRL_PMAT_SHIFT                   (24U)
-/*! PMAT - This field displays the current state of pattern matches. A 1 in any bit of this field
- *    indicates that the corresponding product term is matched by the current state of the appropriate
- *    inputs.
- */
-#define PINT_PMCTRL_PMAT(x)                      (((uint32_t)(((uint32_t)(x)) << PINT_PMCTRL_PMAT_SHIFT)) & PINT_PMCTRL_PMAT_MASK)
-/*! @} */
-
-/*! @name PMSRC - Pattern match interrupt bit-slice source register */
-/*! @{ */
-#define PINT_PMSRC_SRC0_MASK                     (0x700U)
-#define PINT_PMSRC_SRC0_SHIFT                    (8U)
-/*! SRC0 - Selects the input source for bit slice 0
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 0.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 0.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 0.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 0.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 0.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 0.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 0.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 0.
- */
-#define PINT_PMSRC_SRC0(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC0_SHIFT)) & PINT_PMSRC_SRC0_MASK)
-#define PINT_PMSRC_SRC1_MASK                     (0x3800U)
-#define PINT_PMSRC_SRC1_SHIFT                    (11U)
-/*! SRC1 - Selects the input source for bit slice 1
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 1.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 1.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 1.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 1.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 1.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 1.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 1.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 1.
- */
-#define PINT_PMSRC_SRC1(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC1_SHIFT)) & PINT_PMSRC_SRC1_MASK)
-#define PINT_PMSRC_SRC2_MASK                     (0x1C000U)
-#define PINT_PMSRC_SRC2_SHIFT                    (14U)
-/*! SRC2 - Selects the input source for bit slice 2
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 2.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 2.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 2.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 2.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 2.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 2.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 2.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 2.
- */
-#define PINT_PMSRC_SRC2(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC2_SHIFT)) & PINT_PMSRC_SRC2_MASK)
-#define PINT_PMSRC_SRC3_MASK                     (0xE0000U)
-#define PINT_PMSRC_SRC3_SHIFT                    (17U)
-/*! SRC3 - Selects the input source for bit slice 3
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 3.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 3.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 3.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 3.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 3.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 3.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 3.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 3.
- */
-#define PINT_PMSRC_SRC3(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC3_SHIFT)) & PINT_PMSRC_SRC3_MASK)
-#define PINT_PMSRC_SRC4_MASK                     (0x700000U)
-#define PINT_PMSRC_SRC4_SHIFT                    (20U)
-/*! SRC4 - Selects the input source for bit slice 4
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 4.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 4.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 4.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 4.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 4.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 4.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 4.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 4.
- */
-#define PINT_PMSRC_SRC4(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC4_SHIFT)) & PINT_PMSRC_SRC4_MASK)
-#define PINT_PMSRC_SRC5_MASK                     (0x3800000U)
-#define PINT_PMSRC_SRC5_SHIFT                    (23U)
-/*! SRC5 - Selects the input source for bit slice 5
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 5.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 5.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 5.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 5.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 5.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 5.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 5.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 5.
- */
-#define PINT_PMSRC_SRC5(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC5_SHIFT)) & PINT_PMSRC_SRC5_MASK)
-#define PINT_PMSRC_SRC6_MASK                     (0x1C000000U)
-#define PINT_PMSRC_SRC6_SHIFT                    (26U)
-/*! SRC6 - Selects the input source for bit slice 6
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 6.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 6.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 6.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 6.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 6.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 6.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 6.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 6.
- */
-#define PINT_PMSRC_SRC6(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC6_SHIFT)) & PINT_PMSRC_SRC6_MASK)
-#define PINT_PMSRC_SRC7_MASK                     (0xE0000000U)
-#define PINT_PMSRC_SRC7_SHIFT                    (29U)
-/*! SRC7 - Selects the input source for bit slice 7
- *  0b000..Input 0. Selects the pin selected in the PINTSEL0 register as the source to bit slice 7.
- *  0b001..Input 1. Selects the pin selected in the PINTSEL1 register as the source to bit slice 7.
- *  0b010..Input 2. Selects the pin selected in the PINTSEL2 register as the source to bit slice 7.
- *  0b011..Input 3. Selects the pin selected in the PINTSEL3 register as the source to bit slice 7.
- *  0b100..Input 4. Selects the pin selected in the PINTSEL4 register as the source to bit slice 7.
- *  0b101..Input 5. Selects the pin selected in the PINTSEL5 register as the source to bit slice 7.
- *  0b110..Input 6. Selects the pin selected in the PINTSEL6 register as the source to bit slice 7.
- *  0b111..Input 7. Selects the pin selected in the PINTSEL7 register as the source to bit slice 7.
- */
-#define PINT_PMSRC_SRC7(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMSRC_SRC7_SHIFT)) & PINT_PMSRC_SRC7_MASK)
-/*! @} */
-
-/*! @name PMCFG - Pattern match interrupt bit slice configuration register */
-/*! @{ */
-#define PINT_PMCFG_PROD_ENDPTS0_MASK             (0x1U)
-#define PINT_PMCFG_PROD_ENDPTS0_SHIFT            (0U)
-/*! PROD_ENDPTS0 - Determines whether slice 0 is an endpoint.
- *  0b0..No effect. Slice 0 is not an endpoint.
- *  0b1..endpoint. Slice 0 is the endpoint of a product term (minterm). Pin interrupt 0 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS0(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS0_SHIFT)) & PINT_PMCFG_PROD_ENDPTS0_MASK)
-#define PINT_PMCFG_PROD_ENDPTS1_MASK             (0x2U)
-#define PINT_PMCFG_PROD_ENDPTS1_SHIFT            (1U)
-/*! PROD_ENDPTS1 - Determines whether slice 1 is an endpoint.
- *  0b0..No effect. Slice 1 is not an endpoint.
- *  0b1..endpoint. Slice 1 is the endpoint of a product term (minterm). Pin interrupt 1 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS1(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS1_SHIFT)) & PINT_PMCFG_PROD_ENDPTS1_MASK)
-#define PINT_PMCFG_PROD_ENDPTS2_MASK             (0x4U)
-#define PINT_PMCFG_PROD_ENDPTS2_SHIFT            (2U)
-/*! PROD_ENDPTS2 - Determines whether slice 2 is an endpoint.
- *  0b0..No effect. Slice 2 is not an endpoint.
- *  0b1..endpoint. Slice 2 is the endpoint of a product term (minterm). Pin interrupt 2 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS2(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS2_SHIFT)) & PINT_PMCFG_PROD_ENDPTS2_MASK)
-#define PINT_PMCFG_PROD_ENDPTS3_MASK             (0x8U)
-#define PINT_PMCFG_PROD_ENDPTS3_SHIFT            (3U)
-/*! PROD_ENDPTS3 - Determines whether slice 3 is an endpoint.
- *  0b0..No effect. Slice 3 is not an endpoint.
- *  0b1..endpoint. Slice 3 is the endpoint of a product term (minterm). Pin interrupt 3 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS3(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS3_SHIFT)) & PINT_PMCFG_PROD_ENDPTS3_MASK)
-#define PINT_PMCFG_PROD_ENDPTS4_MASK             (0x10U)
-#define PINT_PMCFG_PROD_ENDPTS4_SHIFT            (4U)
-/*! PROD_ENDPTS4 - Determines whether slice 4 is an endpoint.
- *  0b0..No effect. Slice 4 is not an endpoint.
- *  0b1..endpoint. Slice 4 is the endpoint of a product term (minterm). Pin interrupt 4 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS4(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS4_SHIFT)) & PINT_PMCFG_PROD_ENDPTS4_MASK)
-#define PINT_PMCFG_PROD_ENDPTS5_MASK             (0x20U)
-#define PINT_PMCFG_PROD_ENDPTS5_SHIFT            (5U)
-/*! PROD_ENDPTS5 - Determines whether slice 5 is an endpoint.
- *  0b0..No effect. Slice 5 is not an endpoint.
- *  0b1..endpoint. Slice 5 is the endpoint of a product term (minterm). Pin interrupt 5 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS5(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS5_SHIFT)) & PINT_PMCFG_PROD_ENDPTS5_MASK)
-#define PINT_PMCFG_PROD_ENDPTS6_MASK             (0x40U)
-#define PINT_PMCFG_PROD_ENDPTS6_SHIFT            (6U)
-/*! PROD_ENDPTS6 - Determines whether slice 6 is an endpoint.
- *  0b0..No effect. Slice 6 is not an endpoint.
- *  0b1..endpoint. Slice 6 is the endpoint of a product term (minterm). Pin interrupt 6 in the NVIC is raised if the minterm evaluates as true.
- */
-#define PINT_PMCFG_PROD_ENDPTS6(x)               (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_PROD_ENDPTS6_SHIFT)) & PINT_PMCFG_PROD_ENDPTS6_MASK)
-#define PINT_PMCFG_CFG0_MASK                     (0x700U)
-#define PINT_PMCFG_CFG0_SHIFT                    (8U)
-/*! CFG0 - Specifies the match contribution condition for bit slice 0.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG0(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG0_SHIFT)) & PINT_PMCFG_CFG0_MASK)
-#define PINT_PMCFG_CFG1_MASK                     (0x3800U)
-#define PINT_PMCFG_CFG1_SHIFT                    (11U)
-/*! CFG1 - Specifies the match contribution condition for bit slice 1.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG1(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG1_SHIFT)) & PINT_PMCFG_CFG1_MASK)
-#define PINT_PMCFG_CFG2_MASK                     (0x1C000U)
-#define PINT_PMCFG_CFG2_SHIFT                    (14U)
-/*! CFG2 - Specifies the match contribution condition for bit slice 2.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG2(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG2_SHIFT)) & PINT_PMCFG_CFG2_MASK)
-#define PINT_PMCFG_CFG3_MASK                     (0xE0000U)
-#define PINT_PMCFG_CFG3_SHIFT                    (17U)
-/*! CFG3 - Specifies the match contribution condition for bit slice 3.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG3(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG3_SHIFT)) & PINT_PMCFG_CFG3_MASK)
-#define PINT_PMCFG_CFG4_MASK                     (0x700000U)
-#define PINT_PMCFG_CFG4_SHIFT                    (20U)
-/*! CFG4 - Specifies the match contribution condition for bit slice 4.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG4(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG4_SHIFT)) & PINT_PMCFG_CFG4_MASK)
-#define PINT_PMCFG_CFG5_MASK                     (0x3800000U)
-#define PINT_PMCFG_CFG5_SHIFT                    (23U)
-/*! CFG5 - Specifies the match contribution condition for bit slice 5.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG5(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG5_SHIFT)) & PINT_PMCFG_CFG5_MASK)
-#define PINT_PMCFG_CFG6_MASK                     (0x1C000000U)
-#define PINT_PMCFG_CFG6_SHIFT                    (26U)
-/*! CFG6 - Specifies the match contribution condition for bit slice 6.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG6(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG6_SHIFT)) & PINT_PMCFG_CFG6_MASK)
-#define PINT_PMCFG_CFG7_MASK                     (0xE0000000U)
-#define PINT_PMCFG_CFG7_SHIFT                    (29U)
-/*! CFG7 - Specifies the match contribution condition for bit slice 7.
- *  0b000..Constant HIGH. This bit slice always contributes to a product term match.
- *  0b001..Sticky rising edge. Match occurs if a rising edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b010..Sticky falling edge. Match occurs if a falling edge on the specified input has occurred since the last
- *         time the edge detection for this bit slice was cleared. This bit is only cleared when the PMCFG or the
- *         PMSRC registers are written to.
- *  0b011..Sticky rising or falling edge. Match occurs if either a rising or falling edge on the specified input
- *         has occurred since the last time the edge detection for this bit slice was cleared. This bit is only
- *         cleared when the PMCFG or the PMSRC registers are written to.
- *  0b100..High level. Match (for this bit slice) occurs when there is a high level on the input specified for this bit slice in the PMSRC register.
- *  0b101..Low level. Match occurs when there is a low level on the specified input.
- *  0b110..Constant 0. This bit slice never contributes to a match (should be used to disable any unused bit slices).
- *  0b111..Event. Non-sticky rising or falling edge. Match occurs on an event - i.e. when either a rising or
- *         falling edge is first detected on the specified input (this is a non-sticky version of value 0x3) . This bit
- *         is cleared after one clock cycle.
- */
-#define PINT_PMCFG_CFG7(x)                       (((uint32_t)(((uint32_t)(x)) << PINT_PMCFG_CFG7_SHIFT)) & PINT_PMCFG_CFG7_MASK)
-/*! @} */
-
-
-/*!
- * @}
- */ /* end of group PINT_Register_Masks */
-
-
-/* PINT - Peripheral instance base addresses */
-/** Peripheral PINT base address */
 #define PINT_BASE                                (0xA0004000u)
 /** Peripheral PINT base pointer */
 #define PINT                                     ((PINT_Type *)PINT_BASE)
-/** Array initializer of PINT peripheral base addresses */
-#define PINT_BASE_ADDRS                          { PINT_BASE }
-/** Array initializer of PINT peripheral base pointers */
-#define PINT_BASE_PTRS                           { PINT }
-/** Interrupt vectors for the PINT peripheral type */
-#define PINT_IRQS                                { PIN_INT0_IRQn, PIN_INT1_IRQn, PIN_INT2_IRQn, PIN_INT3_IRQn, PIN_INT4_IRQn, PIN_INT5_DAC1_IRQn, PIN_INT6_USART3_IRQn, PIN_INT7_USART4_IRQn }
 
-/*!
- * @}
- */ /* end of group PINT_Peripheral_Access_Layer */
+/** DAC - Register Layout Typedef */
+typedef struct {
+  __IO uint32_t CR;                                /**< D/A Converter Register. This register contains the digital value to be converted to analog and a power control bit., offset: 0x0 */
+  __IO uint32_t CTRL;                              /**< DAC Control register. This register controls DMA and timer operation., offset: 0x4 */
+  __IO uint32_t CNTVAL;                            /**< DAC Counter Value register. This register contains the reload value for the DAC DMA/Interrupt timer., offset: 0x8 */
+} DAC_Type;
 
-/*AGREGADO--------------SCT-REGISTROS---------*/
+#define DAC0_BASE                                (0x40014000u)
+/** Peripheral DAC0 base pointer */
+#define DAC0                                     ((DAC_Type *)DAC0_BASE)
+/** Peripheral DAC1 base address */
+#define DAC1_BASE                                (0x40018000u)
+/** Peripheral DAC1 base pointer */
+#define DAC1                                     ((DAC_Type *)DAC1_BASE)
 
-
-
-#define maxMATCHREL 8
-
-#define SCT_MATCHREL_DIR			(0x50004200UL)
-#define SCT_MATCHREL				((volatile uint32_t*)SCT_MATCHREL_DIR)
-
-typedef struct{
-	__IO uint32_t EV0_STATE;
-	__IO uint32_t EV0_CTRL;
-	__IO uint32_t EV1_STATE;
-	__IO uint32_t EV1_CTRL;
-	__IO uint32_t EV2_STATE;
-	__IO uint32_t EV2_CTRL;
-	__IO uint32_t EV3_STATE;
-	__IO uint32_t EV3_CTRL;
-	__IO uint32_t EV4_STATE;
-	__IO uint32_t EV4_CTRL;
-	__IO uint32_t EV5_STATE;
-	__IO uint32_t EV5_CTRL;
-	__IO uint32_t EV6_STATE;
-	__IO uint32_t EV6_CTRL;
-	__IO uint32_t EV7_STATE;
-	__IO uint32_t EV7_CTRL;
-
-}SCT_EV_type;
-
-typedef struct{
-
-	__IO uint32_t OUT0_SET;
-	__IO uint32_t OUT0_CLR;
-	__IO uint32_t OUT1_SET;
-	__IO uint32_t OUT1_CLR;
-	__IO uint32_t OUT2_SET;
-	__IO uint32_t OUT2_CLR;
-	__IO uint32_t OUT3_SET;
-	__IO uint32_t OUT3_CLR;
-	__IO uint32_t OUT4_SET;
-	__IO uint32_t OUT4_CLR;
-	__IO uint32_t OUT5_SET;
-	__IO uint32_t OUT5_CLR;
-	__IO uint32_t OUT6_SET;
-	__IO uint32_t OUT6_CLR;
-
-}SCT_OUT_type;
-
-#define SCT_EV_DIR			(0x50004300UL)
-#define SCT_EV				((SCT_EV_type*)SCT_EV_DIR)
-
-#define SCT_OUT_DIR			(0x50004500UL)
-#define SCT_OUT				((SCT_OUT_type*)SCT_OUT_DIR)
-
-#define SCT_LIMIT_DIR		(0x50004008UL)
-#define SCT_LIMIT			(*(volatile uint32_t*)SCT_LIMIT_DIR)
-
-#define SCT_CONFIG_DIR		(0x50004000UL)
-#define SCT_CONFIG			(*(volatile uint32_t*)SCT_CONFIG_DIR)
-
-#define SCT_CTRL_L_DIR		(0x50004004UL)
-#define SCT_CTRL_L			(*(volatile uint32_t*)SCT_CTRL_L_DIR)
-
-#define SCT_CTRL_H_DIR		(0x50004004UL)
-#define SCT_CTRL_H			(*(volatile uint32_t*)SCT_CTRL_H_DIR)
-
-#define SCT_START_DIR		(0x50004014UL)
-#define SCT_START			(*(volatile uint32_t*)SCT_START_DIR)
-
-#define SCT_STOP_DIR		(0x50004010UL)
-#define SCT_STOP			(*(volatile uint32_t*)SCT_STOP_DIR)
-
-
-/*==============================================================================
- * ========================== I2C REGISTROS ====================================
- * =============================================================================*/
-#define I2C1CLKDIV_DIR				(0x40054014UL)
-#define I2C1CLKDIV					(*(volatile uint32_t*)I2C1CLKDIV_DIR)
-
-#define I2C1MSTEN_DIR				(0x40054000UL)
-#define I2C1MSTEN					(*(volatile uint32_t*)I2C1MSTEN_DIR)
-
-#define I2C1STAT_DIR				(0x40054004UL)
-#define I2C1STAT					(*(volatile uint32_t*)I2C1STAT_DIR)
-
-#define I2C1MSTCTL_DIR				(0x40054020UL)
-#define I2C1MSTCTL					(*(volatile uint32_t*)I2C1MSTCTL_DIR)
-
-#define I2C1MSTDAT_DIR				(0x40054028UL)
-#define I2C1MSTDAT					(*(volatile uint32_t*)I2C1MSTDAT_DIR)
-
-#define I2C1CLKSEL_DIR				(0x400480A8UL)
-#define I2C1CLKSEL					(*(volatile uint32_t*)I2C1CLKSEL_DIR)
-
-#define	I2C_MSTTIME_DIR				(0x40054024UL)
-#define I2C_MSTTIME					(*(volatile uint32_t*)I2C_MSTTIME_DIR)
-
-
-#endif /* DRIVERS_LPC845_H_ */
+#endif /* LPC845_H_ */

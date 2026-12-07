@@ -25,7 +25,7 @@
 	#include "Drivers/C-Timer/c_timer.h"
 	#include "Drivers/I2C/I2C.h"
 	#include "Drivers/SCTimer/pwm.h"
-	#include "ExtraHW/Acelerometro-MPU6050/Mpu6050.h"
+	#include "ExtraHW/MPU-6000/Mpu6000.h"
 	#include "ExtraHW/Ultrasonido-HC_SR04/HC_SR04.h"
 
     /* ###########################################
@@ -33,7 +33,7 @@
      * ########################################### */
 
 	#define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)
-	#define	__SCTIMER_OUTPUT_FREQ		1					// Hz
+	#define	__SCTIMER_OUTPUT_FREQ		100					// Hz
 
 	/***************************
 	 *** PINOUT ***
@@ -92,11 +92,13 @@
 	extern Timer timer_SerialTimeout;
 	extern Timer timer_RxDelay;
 	extern Timer timer_TxDelay;
+	extern Timer timer_MotorPrincipal;
+	extern Timer timer_MotorViraje;
 
 	// ### Hardware ###
 	extern GPIO lpcLED;
 	extern Us_HC_SR04 sensor_hc_sr04;
-	extern Mpu6050 imu;
+	extern Mpu6000 imu;
 
 
     /* ###########################################

@@ -1,5 +1,4 @@
-**/.metadata/**
-**/Debug/**
-**/Release/**
-./.mcuxpressoide_packages_support/**
-/.metadata/
+.metadata
+Debug
+Release
+.mcuxpressoide_packages_support

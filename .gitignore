@@ -1,13 +1,15 @@
-**.o
-**.log
-**.txt
-**~
+*.o
+*.log
+*.txt
+*~
 
 ### MCUXpresso IDE ###
-# **/.mcuxpressoide_packages_support/**
-# **.settings
-# **.project
-# **.cproject
+.mcuxpressoide_packages_support
+.settings
+.project
+.cproject
+*.launch
+**.launch
 
 
 

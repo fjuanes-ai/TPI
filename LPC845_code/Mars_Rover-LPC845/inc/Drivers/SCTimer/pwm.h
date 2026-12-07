@@ -1,5 +1,3 @@
-
-
 #ifndef SCT_PWM_H
 #define SCT_PWM_H
 
@@ -8,12 +6,7 @@
 //#include "Modulos/swm/swm.h"
 #include "Drivers/SwitchMatrix/swm.h"
 
-
-enum SctCounter {
-	L,
-	H
-};
-// clase
+enum class SctCounter : uint8_t {L,H};
 
 class SctPwm {
 public:
@@ -50,11 +43,11 @@ public:
      */
     void start();
 
-//    using Callback = void (*)();
-//
-//    void setCallback(Callback callback);
+    using Callback = void (*)();
 
-//    void callbackPWM();
+    void setCallback(Callback callback);
+
+    void callbackPWM();
 
     void handler();
 
@@ -68,11 +61,15 @@ public:
     // Getters
     uint32_t getFrequency() const {
         return frequency_;
+        return 1000000U / periodUs_;
     }
 
     float getDutyCycle() const {
         return dutyPercent_;
     }
+
+    bool setPeriodMs(uint32_t ms);
+    bool setPeriodUs(uint32_t us);
 
 private:
     uint32_t systemClock_;   ///< Frecuencia de reloj del sistema
@@ -82,16 +79,23 @@ private:
     uint8_t pinMovible_;
     uint8_t port_;
     uint8_t pin_;
+
     volatile uint32_t ciclosPWM_ = 0;
     static SctPwm* instancia_;
     static void SCT_IRQHandler();
-//    Callback callback_ = nullptr;
+    Callback callback_ = nullptr;
+    //preescaler
+    uint16_t prescaler_ = 1;        // divisor real (1..256)
+    uint32_t periodUs_  = 1000;     // período en microsegundos
+    uint32_t tickClock_ = 0;        // clock del contador ya dividido
 
     /**
      * @brief Recalcula y actualiza los registros MATCH y MATCHREL del SCTimer.
      */
     void updatePeriodAndDuty();
     void configurarPinPWM();
+    void writePrescaler(uint16_t div);
+    void writeMatch(uint8_t idx, uint32_t value);
 };
 
 #endif // SCT_PWM_H

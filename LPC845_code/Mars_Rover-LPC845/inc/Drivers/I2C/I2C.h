@@ -7,6 +7,7 @@
 
 class I2C {
 public:
+
     enum Result : int {
         OK             =  0,
         ERR_NACK_ADDR  = -1,   // el esclavo no respondio a la direccion
@@ -18,7 +19,7 @@ public:
 
     I2C(I2C_Type *inst, uint32_t srcClockHz);
 
-    // Inicializa el periferico. Para I2C0 configura tambien los pines fijos
+    // Inicializa el periferico. Para I2C0 configura tambien los pines fijos (PIO0_10/PIO0_11)
     void begin(uint32_t baud = 100000);
 
     void setTimeout(uint32_t loops);
@@ -26,7 +27,7 @@ public:
     // Escribe len bytes. stop=false deja el bus retenido (repeated start luego).
     int write(uint8_t addr7, const uint8_t *data, uint32_t len, bool stop = true);
 
-    // Lee len bytes (NACK + STOP automaticos tras el ultimo byte).
+    // Lee len bytes (NACK + STOP automaticos tras el ultimo byte si stop=true).
     int read(uint8_t addr7, uint8_t *buf, uint32_t len, bool stop = true);
 
     // Escribe registros
@@ -40,21 +41,41 @@ public:
 
     // Escanea el bus; guarda direcciones encontradas en 'found'. Devuelve cantidad.
     uint32_t scan(uint8_t *found, uint32_t maxFound);
+    void irqHandler();                       // la llama I2Cn_IRQHandler
+        static I2C* inst_[4];
 
 private:
+
+   enum Phase : uint8_t { PH_IDLE, PH_ADDR, PH_DATA, PH_STOP };
+
+      int  transfer(uint8_t addr7, uint8_t *rx, const uint8_t *tx,
+                          uint32_t len, bool rd, bool stop);
+      void complete(int rc);
+      void stopBus();
+      void writeStep();
+      void readStep();
+
+    volatile Phase    phase_ = PH_IDLE;
+    volatile bool     done_  = true;
+    volatile int      result_ = 0;
+    volatile uint32_t idx_   = 0;
+    uint8_t           *rxBuf_ = nullptr;
+    const uint8_t     *txBuf_ = nullptr;
+    uint32_t          len_   = 0;
+    bool              rd_    = false;
+    bool              stop_  = true;
     I2C_Type *i2c_;
     uint32_t  srcHz_;
     uint32_t  timeout_;
 
-    uint32_t state() const;
-    bool     waitPending();
-    bool     waitIdle();
-    void     doStop();
-    int      start(uint8_t addr7, bool rd);
-    int      checkState(uint32_t expected, int nackErr);
-    void     finish(int rc, bool stop);
-    void     enableClock();
-    static void enableFixedPinsI2C0();
+
+    bool waitStat(uint32_t mask, uint32_t expected);
+    void recover();
+    void doStop();
+    void finish(int rc, bool stop);
+    int  start(uint8_t addr7, bool rd);
+    int  txByte(uint8_t byte);
+    int  checkState(uint32_t expected);
 };
 
 #endif // I2C

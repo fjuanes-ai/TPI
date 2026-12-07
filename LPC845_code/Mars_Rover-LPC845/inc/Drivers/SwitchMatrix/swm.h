@@ -23,7 +23,9 @@
 /*	IMPLANTACION DE UNA CLASE	*/
 
 
+
 #define		PIN_ASSIGN			(( volatile uint32_t*)	0x4000C000)
+// PINES MOVIBLES
 
 #define		PA_U0_TXD			0
 #define		PA_U0_RXD			1
@@ -84,7 +86,9 @@
 #define		PA_T0_MAT3			56
 #define		PA_T0_CAP0			57
 #define		PA_T0_CAP1			58
+
 #define		PA_T0_CAP2			59
+// CAP3 en desuso...
 
 #define		PE_ACMP_I1			0
 #define		PE_ACMP_I2			1
