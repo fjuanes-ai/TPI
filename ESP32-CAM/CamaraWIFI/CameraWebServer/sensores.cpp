@@ -5,7 +5,7 @@
 #define ESP_TX_PIN 15 /* RX ""  ""  */
 #define TRAMA_TAM 30
 #define BAUDRATE_UART 9600
-
+#define LED_FLASH_PIN 4
 /* Tipo de trama:
  * [u=123,ax=456,ay=789,az=123]
  * Donde el primer valor es distancia del sensor ultrasónico en mm,
@@ -71,6 +71,8 @@ static bool leerLineaUART( uint16_t *outUltrasonido, float *outAcelerometroX, fl
 void iniciarSensorUART()
 {
     pinMode(ESP_RX_PIN, INPUT_PULLUP);   /* evita ruido cuando no hay nada conectado */
+    pinMode(LED_FLASH_PIN, OUTPUT);
+    digitalWrite(LED_FLASH_PIN, LOW);
     LPCSerial.begin(BAUDRATE_UART, SERIAL_8N1, ESP_RX_PIN, ESP_TX_PIN);
     tcpServer.begin();
     tcpServer.setNoDelay(true);
@@ -113,14 +115,26 @@ void mandarInstrucciones()
 {
     uint8_t comando;
 
-    if (tcpClient && tcpClient.connected()) 
+    if (tcpClient && tcpClient.connected())
     {
-        while (tcpClient.available() > 0) 
+        while (tcpClient.available() > 0)
         {
             comando = tcpClient.read();
-            LPCSerial.write(comando);
 
-            Serial.print("[Qt->LPC] ");
+            if (comando == 'L')
+            {
+                digitalWrite(LED_FLASH_PIN, HIGH);   /* flash ON, no va al LPC */
+            }
+            else if (comando == 'l')
+            {
+                digitalWrite(LED_FLASH_PIN, LOW);    /* flash OFF, no va al LPC */
+            }
+            else
+            {
+                LPCSerial.write(comando);            /* el resto sigue al LPC */
+            }
+
+            Serial.print("[Qt->ESP] ");
             Serial.println((char)comando);
         }
     }

@@ -6,6 +6,7 @@ static const char* AP_PASS = "robot1234";
 
 void iniciarAccessPoint()
 {
-    WiFi.softAP(AP_SSID, AP_PASS); /*empieza a transmitir su propia red wifi*/
-    WiFi.setSleep(false); /*desactiva modo de ahorro de energia del wifi*/
+    WiFi.mode(WIFI_AP);
+    WiFi.softAP(AP_SSID, AP_PASS);
+    WiFi.setSleep(false);
 }

@@ -1,116 +1,83 @@
-/* Código de TIMER (SysTick)
- * Iván Yolo.
- * R2022.
- * 13/05/2026
+/*
+ * systick.cpp
+ *
+ *  Created on: 23 ago. 2026
+ *      Author: mateo
  */
 
+#include "inicializacion.h"
+#include "LPC845.h"
+#include "PerifericosTemporizados/PerifericoTemporizado.h"
+using namespace std;
 
+/*DEFINES PRIVADOS AL MODULO	*/
+#define MAX_TICKS 	0xffffff
 
+//!< Puntero a funcion del callback del systick
+volatile void (*pf_SysTickCallback)(void) = nullptr ;
 
-/***********************************************************************************************************************************
- *** INCLUDES
- **********************************************************************************************************************************/
-#include "Drivers/Systick/systick.h"
+/**
+	\fn 		void systick_callback ( void  )
+	\brief 		Funcion callback del sytick
+	\details 	Funcion callback del sytick, recorre la lista de callback encolados
+ 	\param 		void
+	\return 	void
+*/
 
+void systick_callback ( void  )
+{
+	for (PerifericoTemporizado* q : g_ListaDePerifericos )
+		q->handlerDelPeriferico();
+}
 
-/***********************************************************************************************************************************
- *** DEFINES PRIVADOS AL MODULO
- **********************************************************************************************************************************/
+/**
+	\fn 		void SysTick_Handler(void)
+	\brief 		Handler de interrupcion del sytick
+	\details 	Handler de interrupcion del sytick, llama al callback del systick si este esta instalado
+ 	\param 		void
+	\return 	void
+*/
 
+void SysTick_Handler(void)
+{
+	if (pf_SysTickCallback)
+		pf_SysTickCallback();
+}
 
-/***********************************************************************************************************************************
- *** MACROS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
-#define __MAX_TICKS	0xFFFFFFUL
+/**
+	\fn 		void SysTick_CallBack_Install(void (*PerifericoTemporizado)(void))
+	\brief 		Funcion que instala callback del systick
+	\details 	Funcion que instala callback del systick
+ 	\param 		void (*PerifericoTemporizado)(void): puntero a funcion callback
+	\return 	void
+*/
+void SysTick_CallBack_Install(void (*PerifericoTemporizado)(void))
+{
+	 pf_SysTickCallback = (volatile void (*)(void))PerifericoTemporizado;
+}
 
+/**
+	\fn 		uint32_t Inicializar_SysTick( uint32_t ms )
+	\brief 		Funcion que inicializa el systick
+	\details 	Funcion que inicializa el systick, recibe el tiempo de tick en ms
+ 	\param 		uint32_t ms: tiempo de interrupcion de systick en ms
+	\return 	uint32_t: 0 si todo ok / 1 si la configuracion excede el tiempo maximo
+*/
+uint32_t Inicializar_SysTick( uint32_t ms )
+{
+	uint32_t FrecuenciaSystick , ticks ;
+	FrecuenciaSystick = ms * 1000 ;				 	// FrecuenciaSystick = 1 / ( ms * 0.001)
 
-/***********************************************************************************************************************************
- *** TIPOS DE DATOS PRIVADOS AL MODULO
- **********************************************************************************************************************************/
-//typedef void (* Callback_Func)(void);
+	ticks = FREQ_CLOCK / FrecuenciaSystick;  		// ticks = Tsystic / Tclock ;
 
+	if (ticks > MAX_TICKS)
+		return 1 ;          		//* Reload value fuera de rango
 
-/***********************************************************************************************************************************
- *** TABLAS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
+	SysTick->RELOAD = ticks - 1;  	//* Cargamos la Cuenta
 
+	SysTick->CURR = 0;   			//* SysTick Counter en 0 para que se recargue
 
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES PUBLICAS
- **********************************************************************************************************************************/
-//list <PerifericoTemporizado*> g_ListaDePerifericos;
-Callback_Func CallbackGlobal = nullptr;
-
-
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES PRIVADAS
- **********************************************************************************************************************************/
-
-
-/***********************************************************************************************************************************
- *** PROTOTIPOS DE FUNCIONES PRIVADAS
- **********************************************************************************************************************************/
-
-
-
-/* #############################################
- * SysTick_Config
- * #############################################
- * Configura manualmente las interrupciones del SysTick con
- * campos de bits.
- */
-uint32_t SysTick_Config( uint32_t ms ) {
-
-	uint32_t frecuenciaSystick, ticks;
-
-	frecuenciaSystick = FREQ_CLOCK / 1000;
-
-//	frecuenciaSystick = 1000 / ms;				 	// frecuenciaSystick = 1 / ( ms * 0.001)
-
-//	ticks = FREQ_CLOCK / frecuenciaSystick;  		// ticks = Tsystic / Tclock ;
-
-	ticks = frecuenciaSystick * ms;
-
-	if (ticks > __MAX_TICKS)
-		return 1 ;
-
-	SYST_RVR  =  ticks - 1UL;
-	SYST_CVR  =  0UL;			// Metemos el valor actual en 0 para que entre instantáneamente al IRQ.
-	SYST_CSR  =  0x7UL;			// Metemos una máscara para habilitar "ENABLE", "CLKSOURCE" y "TICKINT" al mismo tiempo.
-								// Manualmente NO funciona (por alguna razón...).
-	//o…. SYST_CSR  = 7;
-
-
-	// # Función de interrupción CALLBACK #
-	InstalarCallback( Scheduler );
+	SysTick->CTRL = 7;	// ENABLE = 1, TICKINT = 1, CLKSOURCE = 1;
 
 	return 0;
 }
-
-
-/* #############################################
- * InstalarCallback
- * #############################################
- * Instala la función callback a elegir mediante un
- * puntero global
- */
-void InstalarCallback( Callback_Func callback_input ) {
-	if ( callback_input )
-		CallbackGlobal = callback_input;
-}
-
-
-/* #############################################
- * SysTick_Handler (ASYNC)
- * #############################################
- * Función ASÍNCRONA que es ejecutada cada vez que se
- * reinicia la cuenta del SysTick.
- */
-void SysTick_Handler() {
-//	Le metemos un callback para no tocar más la función SysTick_Handler.
-	if ( CallbackGlobal != nullptr )
-		CallbackGlobal();
-}
-
-
-

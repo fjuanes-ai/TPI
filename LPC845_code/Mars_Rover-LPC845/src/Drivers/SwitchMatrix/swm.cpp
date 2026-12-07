@@ -1,74 +1,45 @@
-/*******************************************************************************************************************************//**
+/*
+ * swm.cpp
  *
- * @file		swm.cpp
- * @brief		Descripcion del modulo
- * @date		12 sep. 2023
- * @author		Ing. Marcelo Trujillo
- *
- **********************************************************************************************************************************/
+ *  Created on: 23 ago. 2026
+ *      Author: mateo
+ */
 
-/***********************************************************************************************************************************
- *** INCLUDES
- **********************************************************************************************************************************/
-#include "Drivers/SwitchMatrix/swm.h"
+/*	INCLUDES	*/
+#include "inicializacion.h"
+#include "lpc845.h"
+#include "swm.h"
+#include "tipos.h"
 
-/***********************************************************************************************************************************
- *** DEFINES PRIVADOS AL MODULO
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** MACROS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** TIPOS DE DATOS PRIVADOS AL MODULO
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** TABLAS PRIVADAS AL MODULO
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES PUBLICAS
- **********************************************************************************************************************************/
-
-/***********************************************************************************************************************************
- *** VARIABLES GLOBALES PRIVADAS AL MODULO
- **********************************************************************************************************************************/
-//int f;
-/***********************************************************************************************************************************
- *** IMPLEMENTACION DE LOS METODODS DE LA CLASE
- **********************************************************************************************************************************/
-void SwitchMatrix_EnableDisable( bool encender ) {
-	if ( encender )
-		SYSCON->SYSAHBCLKCTRL0 |= 0x01 << 7;
-	else
-		SYSCON->SYSAHBCLKCTRL0 &= ~(0x01 << 7);
-}
-
+/*	IMPLEMENTACION DE METODOS Y FUNCIONES	*/
 
 void PINASSIGN_Config( uint8_t pin_movible , uint8_t port , uint8_t pin )
 {
-	SwitchMatrix_EnableDisable(true);
-
 	if ( port == 1 )
 		pin = pin + 32;
 
-	PIN_ASSIGN[ pin_movible / 4 ] &= ~(0xff << (( pin_movible % 4 ) * 8 ));
-	PIN_ASSIGN[ pin_movible / 4 ] |= pin << (( pin_movible % 4 ) * 8 );
+	SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
 
-	SwitchMatrix_EnableDisable(false);
+	// Cast a puntero de 32 bits para acceder por índice numérico
+	volatile uint32_t *pPinAssign = (volatile uint32_t *)&SWM0->PINASSIGN;
+
+	pPinAssign[ pin_movible / 4 ] &= ~(0xFF << (( pin_movible % 4 ) * 8 ));
+	pPinAssign[ pin_movible / 4 ] |= (pin << (( pin_movible % 4 ) * 8 ));
+
+	SYSCON->SYSAHBCLKCTRL0 &= ~SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
 }
 
 void PINENABLE_Config( uint8_t pin_config , uint8_t enable )
 {
-	SwitchMatrix_EnableDisable(true);
+	// Activa el reloj de la Matriz de Conmutación (SWM)
+	SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
 
-	// TIENE LOGICA NEGADA, ES ACTIVO BAJO
+	// TIENE LOGICA NEGADA, ES ACTIVO BAJO (PINENABLE0 para funciones fijas)
 	if ( !enable )
-		PINENABLE[ pin_config / 32 ] |=  1 << ( pin_config % 32 ) ;
+		SWM0->PINENABLE0 |= (1 << pin_config);
 	else
-		PINENABLE[ pin_config / 32 ] &= ~( 1 <<  ( pin_config % 32 ) );
+		SWM0->PINENABLE0 &= ~(1 << pin_config);
 
-	SwitchMatrix_EnableDisable(false);
+	// Desactiva el reloj de la SWM
+	SYSCON->SYSAHBCLKCTRL0 &= ~SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
 }

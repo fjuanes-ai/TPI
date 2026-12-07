@@ -1,43 +1,41 @@
-#ifndef __DRIVERS_SYSTICK_H
-	#define __DRIVERS_SYSTICK_H
+/*
+ * systick.h
+ *
+ *  Created on: 23 ago. 2026
+ *      Author: mateo
+ */
 
+#ifndef DRIVERS_SYSTICK_SYSTICK_H_
+#define DRIVERS_SYSTICK_SYSTICK_H_
 
-	// # COMPATIBILIDAD CON C & C++ #
-	#if defined (__cplusplus)
-		extern "C" {
-			// Prototipos de funciones en C a incorporar
-			void SysTick_Handler();
-		}
-	#endif
+#include "tipos.h"
+#include "PerifericosTemporizados/PerifericoTemporizado.h"
+#include "LPC845.h"
+#include <list>
 
+using namespace std;
+/***********************************************************************************************************************************
+ *** TIPO DE DATOS GLOBALES
+ **********************************************************************************************************************************/
+#define FREQ_SYSTICK	(1)		// en ms
 
-	/* #############################################
-	 * INCLUDES
-	 * #############################################
-	 */
-	#include "Modulos/02-GPIO/GPIO.h"
-	#include "Drivers/LPC845.h"
-	#include "Modulos/06-PerifericosTemporizados/perifericotemporizado.h"
+extern vector <PerifericoTemporizado*> g_ListaDePerifericos;
 
-	/* #############################################
-	 * TIPOS DE DATOS GLOBALES
-	 * #############################################
-	 */
-	typedef void (* Callback_Func)(void);
-
-
-	/* #############################################
-	 * VARIABLES GLOBALES
-	 * #############################################
-	 */
-//	extern list <PerifericoTemporizado*> g_ListaDePerifericos;
-
-
-	/* #############################################
-	 * FUNCIONES
-	 * #############################################
-	 */
-	uint32_t SysTick_Config( uint32_t ms );
-	void InstalarCallback( Callback_Func callback_input );
-
+/***********************************************************************************************************************************
+ *** PROTOTIPOS GLOBALES
+ **********************************************************************************************************************************/
+uint32_t Inicializar_SysTick( uint32_t ms );
+void SysTick_CallBack_Install(void (*CallBack)(void));
+void systick_callback (void);
+/***********************************************************************************************************************************
+ *** COMPATIBILIDAD CON C PARA SysTick_Handler PROPIA
+ **********************************************************************************************************************************/
+#if defined (__cplusplus)
+	extern "C" {
+	void SysTick_Handler(void);
+	}
 #endif
+
+
+
+#endif /* DRIVERS_SYSTICK_SYSTICK_H_ */
