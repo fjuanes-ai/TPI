@@ -47,10 +47,11 @@ typedef enum Estados_SerialRx_e {
 /* ###########################################
  * ### VARIABLES GLOBALES PRIVADAS ###
  * ########################################### */
+bool		__isSerialTimeout = false;
 bool 		__serial_errorFlag = false;
 uint32_t 	indexBufferRx = 0;
-uint8_t 	RxBuff[__UART_MAX_RX];
-uint8_t 	TxBuff[__UART_MAX_TX];
+//uint8_t 	RxBuff[__UART0_MAX_RX];
+//uint8_t 	TxBuff[__UART0_MAX_TX];
 
 
 /* ###########################################
@@ -190,7 +191,6 @@ void Serial_Transmitir() {
 
 	imu.update( 0.010f );
 	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
-	// TODO: revisar escritura de '0' o si mandar todo binario.
 	// X-Y-Z
 	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
 		trama[acelerometroXTramaPos + i] = ((int8_t *) &(aceleracion.x))[i];
@@ -199,6 +199,11 @@ void Serial_Transmitir() {
 	}
 
 	serialCOMS_LPC_ESP.Transmit( trama, txSize );
+	
+	serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
+	serialDEBUG.Transmit( ">> Envío de datos de sensores:   " );
+	serialDEBUG.Transmit( trama, txSize );
+
 
 	timer_TxDelay.TimerStart( SERIAL_TX_DELAY, Timer::bases_t::DEC, Serial_Transmitir );
 }
@@ -214,31 +219,30 @@ void Serial_Transmitir() {
 void Serial_Desentramar() {
 	int8_t 		tmpDatoInput_Rx = 0;
 	uint32_t 	nByteRx = 0;
-	uint8_t 	datosRx[__UART_MAX_RX];
-	uint8_t 	buffer[__UART_MAX_RX];
+	uint8_t 	datosRx[__UART1_MAX_RX];
+	uint8_t 	buffer[__UART1_MAX_RX];
 
 
-	for ( uint8_t index = 0; index < __UART_MAX_RX; ++index ) {
+	for ( uint8_t index = 0; index < __UART1_MAX_RX; ++index ) {
 		datosRx[index] = 0;
 		buffer[index] = 0;
 	}
 
 //	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT );
-	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT, Timer::bases_t::DEC, nullptr );
+	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT, Timer::bases_t::DEC, Handler_SerialTimeout );
 //	__Serial_Timeout_expired = false;
 
 	// Recibe y guarda los datos de la Uart (Rx).
-	serialCOMS_LPC_ESP.Receive( datosRx, __UART_MAX_RX );
+	serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
 
-	for ( uint8_t i = 0; i < __UART_MAX_RX; ++i ) {
+	for ( uint8_t i = 0; i < __UART1_MAX_RX; ++i ) {
 
 		// ## Timeout ##
 //		timer_SerialTimeout.TmrEvent();
-		// Sobrecarga de booleano; pregunta si venció.
-		if ( timer_SerialTimeout ) {
+		if ( __isSerialTimeout ) {
 			estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
 			__serial_errorFlag = true;
-//			__Serial_Timeout_expired = false;
+			__isSerialTimeout = false;
 			break;
 		}
 
@@ -264,7 +268,7 @@ void Serial_Desentramar() {
 					break;
 				}
 
-				if ( nByteRx >= __UART_MAX_RX ) {
+				if ( nByteRx >= __UART1_MAX_RX ) {
 					nByteRx = 0;
 					__serial_errorFlag = true;
 					break;
@@ -281,6 +285,10 @@ void Serial_Desentramar() {
 				break;
 		}
 	}
+	
+	serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
+	serialDEBUG.Transmit( "<< Comandos entrantes:   " );
+	serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
 
 //	timer_RxDelay.TimerStart( 5, Serial_Desentramar, Timer::bases_t::DEC );
 	timer_RxDelay.TimerStart( SERIAL_RX_DELAY, Timer::bases_t::DEC, Serial_Desentramar );
@@ -312,6 +320,8 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 
 		switch ( inputBuffer[i] ) {
 			case comandos_t::COMANDO_AVANZAR:
+//				serialDEBUG.Transmit( "\n( MOTORES: avance )\n" );
+				
 				motorPrincipal_avance.SetPin();
 				motorPrincipal_retroceso.ClrPin();
 				motorPrincipal.start();
@@ -320,6 +330,8 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 				break;
 
 			case comandos_t::COMANDO_IZQUIERDA:
+//				serialDEBUG.Transmit( "\n( MOTORES: izquierda )\n" );
+				
 				motorViraje_derecha.ClrPin();
 				motorViraje_izquierda.SetPin();
 
@@ -327,6 +339,8 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 				break;
 
 			case comandos_t::COMANDO_RETROCEDER:
+//				serialDEBUG.Transmit( "\n( MOTORES: retroceso )\n" );
+				
 				motorPrincipal_avance.ClrPin();
 				motorPrincipal_retroceso.SetPin();
 				motorPrincipal.start();
@@ -335,6 +349,8 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 				break;
 
 			case comandos_t::COMANDO_DERECHA:
+//				serialDEBUG.Transmit( "\n( MOTORES: derecha )\n" );
+				
 				motorViraje_izquierda.ClrPin();
 				motorViraje_derecha.SetPin();
 
@@ -343,6 +359,8 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 
 			default:
 			case comandos_t::COMANDO_FRENAR:
+//				serialDEBUG.Transmit( "\n( MOTORES: #frenado# )\n" );
+				
 				motorPrincipal.stop();
 				motorPrincipal_avance.ClrPin();
 				motorPrincipal_retroceso.ClrPin();
@@ -365,9 +383,11 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
  * @return:	void
  */
 void CheckTimers() {
+	timer_SerialTimeout.TmrEvent();
 	timer_RxDelay.TmrEvent();
 	timer_TxDelay.TmrEvent();
-	timer_SerialTimeout.TmrEvent();
+	timer_MotorPrincipal.TmrEvent();
+	timer_MotorViraje.TmrEvent();
 }
 
 
@@ -388,6 +408,20 @@ void MaquinaDeEstados_General() {
 
 
 /*********************************************
+ * Handler_SerialTimeout
+ *********************************************
+ * @brief:	Handler para timeout de
+ * 			comunicación serial.
+ *
+ * @return:	void
+ */
+void Handler_SerialTimeout() {
+	__isSerialTimeout = true;
+//	serialDEBUG.Transmit( "\n[ TIMEOUT en 'Serial_Desentramar' (Rx) ]\n" );
+}
+
+
+/*********************************************
  * Handler_TimerMotorPrincipal
  *********************************************
  * @brief:	Handler del motor principal.
@@ -398,6 +432,8 @@ void MaquinaDeEstados_General() {
  * comandos, por seguridad.
  */
 void Handler_TimerMotorPrincipal() {
+//	serialDEBUG.Transmit( "\n( Handler Motores: frenado de motor principal/de tracción )\n" );
+
 	motorPrincipal.stop();
 	motorPrincipal_avance.ClrPin();
 	motorPrincipal_retroceso.ClrPin();
@@ -417,6 +453,8 @@ void Handler_TimerMotorPrincipal() {
  * comandos, por seguridad.
  */
 void Handler_TimerMotorViraje() {
+//	serialDEBUG.Transmit( "\n( Handler Motores: frenado de motor de viraje )\n" );
+	
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();
 

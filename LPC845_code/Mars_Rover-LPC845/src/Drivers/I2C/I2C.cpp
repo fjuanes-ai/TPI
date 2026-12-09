@@ -54,9 +54,16 @@ void I2C::begin(uint32_t baud)
     SYSCON->PRESETCTRL0    &= ~bit;
     SYSCON->PRESETCTRL0    |=  bit;
 
+    switch ( i2c_ ) {
+    	// TODO: Hacer switch o algo para ir eligiendo de manera modular el canal I2Cx.
+    }
     if (i2c_ == LPC_I2C0) {
-        SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
-        SWM0->PINENABLE0 &= ~(SWM_PINENABLE0_I2C0_SDA_MASK | SWM_PINENABLE0_I2C0_SCL_MASK);
+//        SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
+//        SWM0->PINENABLE0 &= ~(SWM_PINENABLE0_I2C0_SDA_MASK | SWM_PINENABLE0_I2C0_SCL_MASK);
+//        SYSCON->SYSAHBCLKCTRL0 &= ~SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
+    	// TODO: Implementar PINASSING_Config para los canales distintos al LPC_I2C0.
+        PINENABLE_Config( PE_I2C0_SDA, true );
+        PINENABLE_Config( PE_I2C0_SCL, true );
     }
 
     i2c_->CFG = 0;
@@ -186,7 +193,8 @@ int I2C::transfer(uint8_t addr7, uint8_t *rx, const uint8_t *tx,
 
     uint32_t t = timeout_ * (len + 2);
     while (!done_) {
-        if (t-- == 0) {
+    	--t;
+        if (t == 0) {
             i2c_->INTENCLR = INT_ALL;
             phase_ = PH_IDLE;
             recover();

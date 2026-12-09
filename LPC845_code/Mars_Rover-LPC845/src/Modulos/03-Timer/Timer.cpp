@@ -104,10 +104,11 @@ void Timer::HandlerDelPeriferico( void )
  */
 void Timer::TmrEvent ( void )
 {
-	if ( m_tmrEvent )
-	{
+	if ( m_tmrEvent ) {
 		m_tmrEvent = false ;
-		m_tmrHandler ();
+
+		if ( m_tmrHandler )
+			m_tmrHandler();
 	}
 }
 

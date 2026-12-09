@@ -4,6 +4,7 @@
 
 #include "Drivers/LPC845.h"
 #include "Drivers/tipos.h"
+#include "Drivers/SwitchMatrix/swm.h"
 
 class I2C {
 public:

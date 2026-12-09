@@ -35,20 +35,23 @@
 
 // ### Periféricos ###
 CTimer 	ctimerObject( __CTIMER_PRESCALER_FREQ );
-Uart 	serialCOMS_LPC_ESP( __UART_TX_PORT, __UART_TX_PIN, __UART_RX_PORT, __UART_RX_PIN, __UART_USART_x,
-						 	__UART_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
-							__UART_MAX_RX, __UART_MAX_TX );
+Uart 	serialDEBUG( __UART0_TX_PORT, __UART0_TX_PIN, __UART0_RX_PORT, __UART0_RX_PIN, __UART0_USART_x,
+					 __UART0_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
+					 __UART0_MAX_RX, __UART0_MAX_TX );
+Uart 	serialCOMS_LPC_ESP( __UART1_TX_PORT, __UART1_TX_PIN, __UART1_RX_PORT, __UART1_RX_PIN, __UART1_USART_x,
+						 	__UART1_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
+							__UART1_MAX_RX, __UART1_MAX_TX );
 I2C 	i2c( LPC_I2C0, FREQ_CLOCK );
 
 // ### Timers ###
-Timer 	timer_SerialTimeout( Timer::bases_t::DEC, nullptr );
+Timer 	timer_SerialTimeout( Timer::bases_t::DEC, Handler_SerialTimeout );
 Timer 	timer_RxDelay;
 Timer 	timer_TxDelay;
 Timer 	timer_MotorPrincipal( Timer::bases_t::DEC, Handler_TimerMotorPrincipal );
 Timer 	timer_MotorViraje( Timer::bases_t::DEC, Handler_TimerMotorViraje );
 
 // ### Hardware ###
-GPIO 	lpcLED( GPIO::port_t::PORT1, 0, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::LOW, GPIO::direction_t::OUTPUT );
+GPIO 	lpcLED( GPIO::port_t::PORT1, 1, GPIO::mode_output_t::PUSHPULL, GPIO::activity_t::LOW, GPIO::direction_t::OUTPUT );
 Us_HC_SR04 	sensor_hc_sr04( __HC_SR04_TRIG_PORT, __HC_SR04_TRIG_PIN,
 						   	__HC_SR04_ECHO_PORT, __HC_SR04_ECHO_PIN,
 							&ctimerObject );

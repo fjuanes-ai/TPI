@@ -1,11 +1,6 @@
 #include "sensores.h"
 #include <WiFi.h>
 
-#define ESP_RX_PIN 14
-#define ESP_TX_PIN 15
-//#define TRAMA_TAM 7	//old
-#define TRAMA_TAM 30
-#define BAUDRATE_UART 9600
 
 /* Tipo de trama:
  * [u=123,ax=456,ay=789,az=123]
@@ -67,8 +62,8 @@ static bool leerLineaUART( uint16_t *outUltrasonido, float *outAcelerometroX, fl
 
 void iniciarSensorUART()
 {
-    pinMode(ESP_RX_PIN, INPUT_PULLUP);   /* evita ruido cuando no hay nada conectado */
-    LPCSerial.begin(BAUDRATE_UART, SERIAL_8N1, ESP_RX_PIN, ESP_TX_PIN);
+    pinMode( ESP_RX_PIN, INPUT_PULLUP );   /* evita ruido cuando no hay nada conectado */
+    LPCSerial.begin( BAUDRATE_UART, SERIAL_8N1, ESP_RX_PIN, ESP_TX_PIN );
     tcpServer.begin();
     tcpServer.setNoDelay(true);
 }
@@ -85,7 +80,9 @@ void procesarSensoresUART()
         if (!tcpClient || !tcpClient.connected()) {
             tcpClient = tcpServer.accept();
             tcpClient.setNoDelay(true);
-            Serial.println("[TCP] Cliente Qt conectado");
+            Serial.println("[TCP] Cliente Qt conectado.");
+        } else {
+            Serial.println("[TCP] Cliente Qt desconectado.");
         }
     }
 
@@ -94,17 +91,77 @@ void procesarSensoresUART()
  * {"ultrasonido":<valor_u>,"acel_x":<valor_a_x>,"acel_y":<valor_a_y>,"acel_z":<valor_a_z>}\n
  */
         //snprintf(json, sizeof(json), "{\"accel\":%d,\"ultra\":%d,\"motor\":%d}\n", accel, ultra, motor);
-        snprintf(json, sizeof(json), "{\"ultrasonido\":%d,\"acel_x\":%4.2f,\"acel_y\":%4.2f,\"acel_z\":%4.2f}\n", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
+        snprintf(json, sizeof(json), "{\"ultrasonido\":%d,\"acel_x\":%.2f,\"acel_y\":%.2f,\"acel_z\":%.2f}\n\0", ultrasonido, acelerometro_x, acelerometro_y, acelerometro_z);
 
-        Serial.print("[DEBUG] \n");
-        Serial.println(json);
+        Serial.print("[Sensores leídos] \n");
+        Serial.println( json );
+        Serial.printf( "%s", json );
 
         if (tcpClient && tcpClient.connected()) tcpClient.print(json);
     }
 }
 
-/*
 
+void mandarInstrucciones() {
+    //uint8_t comando;
+    uint8_t comando[COMANDO_TAM + 1];
+    bool    instruccionESP;
+
+    comando[COMANDO_TAM] = '\0';
+
+    if ( tcpClient && tcpClient.connected() ) {
+        while ( tcpClient.available() > 0 ) {
+            instruccionESP = false;
+
+            //comando = tcpClient.read();
+            tcpClient.read( comando, COMANDO_TAM );
+
+            for ( uint8_t index = 0; index < COMANDO_TAM; ++index ) {
+                switch ( comando[index] ) {
+                    case 'L':
+                        instruccionESP = true;
+                        digitalWrite( LED_FLASH_PIN, HIGH ); 
+                    break;
+
+                    case 'l':
+                        instruccionESP = true;
+                        digitalWrite( LED_FLASH_PIN, LOW ); 
+                    break;
+
+                    default:
+                      //LPCSerial.write( comando[index] );
+                    break;
+                }
+            }
+
+            if ( instruccionESP == false ) {
+                LPCSerial.write( comando, COMANDO_TAM );
+            }
+
+            /*
+            if (comando == 'L')
+            {
+                digitalWrite( LED_FLASH_PIN, HIGH );  
+            }
+            else if (comando == 'l')
+            {
+                digitalWrite( LED_FLASH_PIN, LOW );  
+            }
+            else
+            {
+                LPCSerial.write( comando );            
+            }
+            */
+
+            Serial.print( "[Comandos al LPC] " );
+            //Serial.println( (char)comando );
+            Serial.printf( "%s\n", comando );
+        }
+    }
+}
+
+
+/*
 void debugHexUART() 
 {
     while (LPCSerial.available() > 0)
@@ -115,5 +172,4 @@ void debugHexUART()
         Serial.print(' ');
     }
 }
-
 */

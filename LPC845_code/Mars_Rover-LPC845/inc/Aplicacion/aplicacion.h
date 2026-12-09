@@ -18,11 +18,14 @@
     #include  	"Aplicacion/protocoloSerial.h"
 	#include 	"Aplicacion/inicializar.h"
 
+	#include 	"Drivers/includeDrivers.h"
+	#include 	"Modulos/includeModulos.h"
+	#include 	"ExtraHW/includeHW.h"
+
 
     /* ###########################################
      * ### MACROS & TIPOS DE DATOS GLOBALES ###
      * ########################################### */
-    //
 
 
     /* ###########################################
@@ -40,6 +43,7 @@
 
 	#if defined (__cplusplus)
 		extern "C" {
+			void Handler_SerialTimeout();
 			void Handler_TimerMotorPrincipal();
 			void Handler_TimerMotorViraje();
 		}

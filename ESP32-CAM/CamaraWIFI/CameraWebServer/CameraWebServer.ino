@@ -7,7 +7,13 @@ void startCameraServer();
 
 void setup()
 {
-    Serial.begin(115200);
+    pinMode( ESP_LED, OUTPUT );
+    digitalWrite( ESP_LED, LOW );   // Activo bajo. Se deja encendido.
+
+    pinMode( LED_FLASH_PIN, OUTPUT );
+    digitalWrite( LED_FLASH_PIN, LOW );
+
+    Serial.begin( BAUDRATE_UART );
     delay(2000);
 
     camera_config_t config;

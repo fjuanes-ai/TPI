@@ -18,7 +18,7 @@ MainWindow::MainWindow( QWidget *parent ) :
 //    qDebug() << "### SIGNALS & SLOTS ###";
 //    qDebug() << "# Main Window #";
 
-    timer_elapsed_program.start();
+    timer_elapsed_conection.start();
 
     SetupCamera();
     SetupConection();
@@ -153,6 +153,7 @@ void MainWindow::alHacerClickConectar()
         ui->label_estado->setText( "Conectando..." );
         m_conexion->conectar( ESP_IP, conexion::puerto_esp_webserver_t::ESP_PORT );
         m_camara->iniciar();
+        timer_elapsed_conection.restart();
     }
 }
 
@@ -166,7 +167,7 @@ void MainWindow::alRecibirDatos( const QByteArray &linea ) {
 
 
 void MainWindow::plotData() {
-    double key = timer_elapsed_program.elapsed() / 1000.0;
+    double key = timer_elapsed_conection.elapsed() / 1000.0;
     static double lastPointKey = 0;
 
     if( key - lastPointKey > 0.1 ) {

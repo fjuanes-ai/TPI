@@ -46,7 +46,7 @@ class MainWindow : public QMainWindow
         Ui::MainWindow  *ui;
 
         QTimer          timer_plot;
-        QElapsedTimer   timer_elapsed_program;
+        QElapsedTimer   timer_elapsed_conection;
 
 
         // ### Periféricos ###
