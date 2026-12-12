@@ -133,10 +133,9 @@ Uart::Uart(
 				| ( paridad << 4 )				// 0=NOPARITY 2=PAR 3=IMPAR
 				| ( 0 << 6 )					// 0=1BITSTOP 1=2BITSTOP
 				| ( 0 << 9 )					// 0=NOFLOWCONTROL 1=FLOWCONTROL
-				| ( 0 << 11 );					// 0=ASINCRONICA 1=SINCRONICA
-//				| ( 1 << 15 );					// 0=N/LOOP 1=LOOP. Puentea Rx con Tx.
+				| ( 0 << 11 )					// 0=ASINCRONICA 1=SINCRONICA
+				| ( 0 << 15 );					// 0=N/LOOP 1=LOOP. Puentea Rx con Tx.
 
-	this->SetupLoop( false );
 
 	// OSR vale por default 16 = 0xF
 	m_usart->OSR = 0xF;
