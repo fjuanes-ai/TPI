@@ -139,7 +139,7 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  * [u=123,ax=45.6,ay=78.9,az=12.3]
  * Donde el primer valor es distancia del sensor ultrasónico,
  * y los siguientes 3 son aceleración en X-Y-Z.
- * Se transmiten datos binarios.
+ * Se transmiten datos binarios y van del LSB como primero, terminando en el MSB (BIG ENDIAN).
  */
 void Serial_Transmitir() {
 	uint16_t 		distancia;	// Rango: 2 mm ~ 4000 mm. [4 dígitos]
@@ -155,7 +155,8 @@ void Serial_Transmitir() {
 
 	// ### Armado de trama ###
 
-	txSize = acelerometroZTramaPos + sizeof(aceleracion.x) + tamCarTrama;	//
+//	txSize = acelerometroZTramaPos + sizeof(aceleracion.x) + tamCarTrama;
+	txSize = TAM_TRAMA_SENSORES_TX;
 
 	ArmarTrama( &trama, txSize, INICIO_DE_TRAMA, FIN_DE_TRAMA );
 
@@ -235,6 +236,10 @@ void Serial_Desentramar() {
 	// Recibe y guarda los datos de la Uart (Rx).
 	serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
 
+	serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
+	serialDEBUG.Transmit( "<< Comandos entrantes:   " );
+	serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
+
 	for ( uint8_t i = 0; i < __UART1_MAX_RX; ++i ) {
 
 		// ## Timeout ##
@@ -253,7 +258,7 @@ void Serial_Desentramar() {
 
 			case Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA:
 
-				if ( tmpDatoInput_Rx == trama_t::INICIO_DE_TRAMA ) {
+				if ( tmpDatoInput_Rx == trama_sensores_t::INICIO_DE_TRAMA ) {
 					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_FIN_DE_TRAMA;
 				}
 
@@ -262,7 +267,7 @@ void Serial_Desentramar() {
 
 			case Estados_SerialRx_t::ESPERANDO_FIN_DE_TRAMA:
 
-				if ( tmpDatoInput_Rx != trama_t::FIN_DE_TRAMA ) {
+				if ( tmpDatoInput_Rx != trama_sensores_t::FIN_DE_TRAMA ) {
 					buffer[nByteRx] = tmpDatoInput_Rx;
 					++nByteRx;
 					break;
@@ -274,7 +279,7 @@ void Serial_Desentramar() {
 					break;
 				}
 
-				if ( tmpDatoInput_Rx == trama_t::FIN_DE_TRAMA ) {
+				if ( tmpDatoInput_Rx == trama_sensores_t::FIN_DE_TRAMA ) {
 					procesarTrama( buffer, nByteRx );
 					nByteRx = 0;
 
@@ -285,10 +290,6 @@ void Serial_Desentramar() {
 				break;
 		}
 	}
-	
-	serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
-	serialDEBUG.Transmit( "<< Comandos entrantes:   " );
-	serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
 
 //	timer_RxDelay.TimerStart( 5, Serial_Desentramar, Timer::bases_t::DEC );
 	timer_RxDelay.TimerStart( SERIAL_RX_DELAY, Timer::bases_t::DEC, Serial_Desentramar );

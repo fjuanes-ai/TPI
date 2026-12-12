@@ -134,15 +134,13 @@ Uart::Uart(
 				| ( 0 << 6 )					// 0=1BITSTOP 1=2BITSTOP
 				| ( 0 << 9 )					// 0=NOFLOWCONTROL 1=FLOWCONTROL
 				| ( 0 << 11 );					// 0=ASINCRONICA 1=SINCRONICA
-				//| ( 1 << 15 );				// LOOP
+//				| ( 1 << 15 );					// 0=N/LOOP 1=LOOP. Puentea Rx con Tx.
+
+	this->SetupLoop( false );
 
 	// OSR vale por default 16 = 0xF
 	m_usart->OSR = 0xF;
 	USARTS[usart]->BRG = (( FREQ_CLOCK / baudrate ) / ( m_usart->OSR + 1 )) - 1;
-//	USARTS[usart]->BRG = (( 12e3 / baudrate ) / ( m_usart->OSR + 1 )) - 1;
-//	USARTS[usart]->BRG = (( 24e3 / baudrate ) / ( m_usart->OSR + 1 )) - 1;
-//	USARTS[usart]->BRG = (( 30e3 / baudrate ) / ( m_usart->OSR + 1 )) - 1;
-//	USARTS[usart]->BRG = (( 48e3 / baudrate ) / ( m_usart->OSR + 1 )) - 1;
 
 	USARTS[usart]->INTENSET |= ( 1 << 0 );		// RX interrupcion
 
@@ -155,6 +153,19 @@ Uart::Uart(
 
 Uart::~Uart() {
 	// TODO Auto-generated destructor stub
+}
+
+/* Setea un Loop donde se conecta internamente Tx con Rx
+ * para poder Debuggear correctamente.
+ * Por ejemplo, con PIO0_24 en Rx y PIO0_25 en Tx (datasheet, p.11 -
+ * BOOT PROCESS), se conecta al VCOM o puerto virtual via USB para
+ * ver por terminal.
+ */
+void Uart::SetupLoop( bool loop ) {
+	if ( loop )
+		m_usart->CFG |=   (uint32_t)(0x1 << 15);
+	else
+		m_usart->CFG &= ~((uint32_t)(0x1 << 15));
 }
 
 void Uart::pushRx ( uint8_t dato )

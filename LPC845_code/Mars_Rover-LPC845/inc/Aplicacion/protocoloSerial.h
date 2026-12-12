@@ -21,12 +21,14 @@
     /* ###########################################
      * ### MACROS & TIPOS DE DATOS GLOBALES ###
      * ########################################### */
+
 	// Ultrasonido + 3*aceleracion.
-	#define N_DATOS 	4
+	//#define N_SENSORES_TX 	4
+	//#define TAM_TRAMA_SENSORES_TX 30
 
 	// Tipo de trama:
 	// [u=123,ax=456,ay=789,az=123]
-	typedef enum trama_e {
+	typedef enum trama_sensores_e {
 		INICIO_DE_TRAMA = '[',
 		FIN_DE_TRAMA = ']',
 		SEPARADOR_DE_TRAMA = ',',
@@ -35,8 +37,10 @@
 		CAR_ACELERACION = 'a',
 		CAR_EJE_X = 'x',
 		CAR_EJE_Y = 'y',
-		CAR_EJE_Z = 'z'
-	} trama_t;
+		CAR_EJE_Z = 'z',
+		N_SENSORES_TX = 4,
+		TAM_TRAMA_SENSORES_TX = 30
+	} trama_sensores_t;
 
 
     /* # Mapa de Controles #

@@ -41,7 +41,7 @@ Uart 	serialDEBUG( __UART0_TX_PORT, __UART0_TX_PIN, __UART0_RX_PORT, __UART0_RX_
 Uart 	serialCOMS_LPC_ESP( __UART1_TX_PORT, __UART1_TX_PIN, __UART1_RX_PORT, __UART1_RX_PIN, __UART1_USART_x,
 						 	__UART1_BAUDRATE, Uart::bits_de_datos::ocho_bits, Uart::paridad_t::NoParidad,
 							__UART1_MAX_RX, __UART1_MAX_TX );
-I2C 	i2c( LPC_I2C0, FREQ_CLOCK );
+I2C 	i2c( I2C::I2C_channel_t::I2C0, FREQ_CLOCK, __I2C_DEFAULT_BAUDRATE );
 
 // ### Timers ###
 Timer 	timer_SerialTimeout( Timer::bases_t::DEC, Handler_SerialTimeout );
@@ -97,6 +97,8 @@ void Inicializar() {
 	SysTick_Config( 1 );
 
 //	### Hardware ###
+//	## UART DEBUG (VCOM) ##
+	serialDEBUG.SetupLoop( true );
 
 //	## I2C ##
 	i2c.begin( 400e3 );

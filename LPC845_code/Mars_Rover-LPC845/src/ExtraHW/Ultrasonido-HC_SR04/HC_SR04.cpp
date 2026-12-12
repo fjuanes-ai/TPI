@@ -131,7 +131,7 @@ volatile void Callback_CAP_Save_Time() {
 Us_HC_SR04::Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 						uint8_t portEcho, uint8_t pinEcho,
 						CTimer *inputCTimerObject ) :
-			__ticksUpdateCount( 0 ),
+			__ticksUpdateCount( __MAX_TICKS_UPDATE ),
 			__MATchannelPWM( __PWM_MAT_CHANNEL_DEFAULT ),
 			__PWM_totalPeriod( __PWM_PERIOD_DEFAULT ),
 			__PWM_onPeriod( __PWM_DUTY_CYCLE_DEFAULT ),
@@ -328,7 +328,9 @@ void Us_HC_SR04::CAP_Save_Falling_Edge_Value() {
  * 	N/O: 36000  uS.	(No Obstacle)
  */
 void Us_HC_SR04::Measure_Time() {
-	__finalCAPvalue = (__finalCAPvalue > __initialCAPvalue) ? (__finalCAPvalue - __initialCAPvalue) : 0;
+	__measuredTime_microSec = (__finalCAPvalue > __initialCAPvalue) ? (__finalCAPvalue - __initialCAPvalue) : 0;
+
+	__initialCAPvalue = __finalCAPvalue = 0;
 }
 
 
@@ -370,12 +372,13 @@ void Us_HC_SR04::Save_Distance_millimeters_from_Time_microSec() {
  */
 void Us_HC_SR04::HandlerDelPeriferico() {
 
-	--__ticksUpdateCount;
-
-	if ( !__ticksUpdateCount ) {
+	if ( __ticksUpdateCount == 0 ) {
 		__ticksUpdateCount = __MAX_TICKS_UPDATE;
 
 		this->Save_Distance_millimeters_from_Time_microSec();
+	} else {
+
+		--__ticksUpdateCount;
 	}
 }
 

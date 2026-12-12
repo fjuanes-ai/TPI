@@ -34,12 +34,12 @@ public slots:
     void SLOT_Flash();
 
 signals:
-    void SIGNAL_Comando_Teclado( conexion::comandos_t );
-    // void SIGNAL_ComandoAvanzar( conexion::comandos_t );
-    // void SIGNAL_ComandoRetroceder( conexion::comandos_t );
-    // void SIGNAL_ComandoDerecha( conexion::comandos_t );
-    // void SIGNAL_ComandoIzquierda( conexion::comandos_t );
-    // void SIGNAL_ComandoFrenado( conexion::comandos_t );
+    void SIGNAL_Comando_Teclado( comandos_t );
+    // void SIGNAL_ComandoAvanzar( comandos_t );
+    // void SIGNAL_ComandoRetroceder( comandos_t );
+    // void SIGNAL_ComandoDerecha( comandos_t );
+    // void SIGNAL_ComandoIzquierda( comandos_t );
+    // void SIGNAL_ComandoFrenado( comandos_t );
 
 
 public:

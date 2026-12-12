@@ -40,11 +40,62 @@ I2C* I2C::inst_[4] = { nullptr, nullptr, nullptr, nullptr };
 I2C::I2C(I2C_Type *inst, uint32_t srcClockHz)
     : i2c_(inst), srcHz_(srcClockHz), timeout_(200000)
 {
+	InstalarPerifericoTemporizado(this);
+}
+
+I2C::I2C( I2C_channel_t canalI2C,
+		  uint32_t srcClockHz,
+		  uint32_t baudRate,
+		  uint8_t portSDA, uint8_t pinSDA,
+		  uint8_t portSCL, uint8_t pinSCL,
+		  uint32_t msecTimeout ) :
+		srcHz_(srcClockHz),
+		baudrate_(baudRate),
+		port_SDA(portSDA), pin_SDA(pinSDA),
+		port_SCL(portSCL), pin_SCL(pinSCL),
+		timeout_(msecTimeout) {
+
+	switch ( canalI2C ) {
+		default:
+		case I2C0:	// Canal fijo a pines PIO0_10/0_11.
+			i2c_ = LPC_I2C0;
+	        PINENABLE_Config( PE_I2C0_SDA, true );
+	        PINENABLE_Config( PE_I2C0_SCL, true );
+	        port_SCL = port_SDA = 0;
+	        pin_SCL = 10;
+	        pin_SDA = 11;
+			break;
+
+		case I2C1:
+			i2c_ = LPC_I2C1;
+	        PINASSIGN_Config( PA_I2C1_SDA, port_SDA, pin_SDA );
+	        PINASSIGN_Config( PA_I2C1_SCL, port_SCL, pin_SCL );
+			break;
+
+		case I2C2:
+			i2c_ = LPC_I2C2;
+	        PINASSIGN_Config( PA_I2C2_SDA, port_SDA, pin_SDA );
+	        PINASSIGN_Config( PA_I2C2_SCL, port_SCL, pin_SCL );
+			break;
+
+		case I2C3:
+			i2c_ = LPC_I2C3;
+	        PINASSIGN_Config( PA_I2C3_SDA, port_SDA, pin_SDA );
+	        PINASSIGN_Config( PA_I2C3_SCL, port_SCL, pin_SCL );
+			break;
+	}
+
+	InstalarPerifericoTemporizado(this);
+}
+
+void I2C::HandlerDelPeriferico() {
+
 }
 
 void I2C::begin(uint32_t baud)
 {
-    if (baud == 0) baud = 100000;
+    if (baud == 0)
+    	baud = 100000;
 
     const uint32_t n   = instanceIndex(i2c_);
     const uint32_t bit = (n == 0) ? (1u << 5) : (1u << (20 + n));  // bits 5, 21, 22, 23
@@ -54,17 +105,14 @@ void I2C::begin(uint32_t baud)
     SYSCON->PRESETCTRL0    &= ~bit;
     SYSCON->PRESETCTRL0    |=  bit;
 
-    switch ( i2c_ ) {
-    	// TODO: Hacer switch o algo para ir eligiendo de manera modular el canal I2Cx.
-    }
-    if (i2c_ == LPC_I2C0) {
-//        SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
-//        SWM0->PINENABLE0 &= ~(SWM_PINENABLE0_I2C0_SDA_MASK | SWM_PINENABLE0_I2C0_SCL_MASK);
-//        SYSCON->SYSAHBCLKCTRL0 &= ~SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
-    	// TODO: Implementar PINASSING_Config para los canales distintos al LPC_I2C0.
-        PINENABLE_Config( PE_I2C0_SDA, true );
-        PINENABLE_Config( PE_I2C0_SCL, true );
-    }
+//    if (i2c_ == LPC_I2C0) {
+////        SYSCON->SYSAHBCLKCTRL0 |= SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
+////        SWM0->PINENABLE0 &= ~(SWM_PINENABLE0_I2C0_SDA_MASK | SWM_PINENABLE0_I2C0_SCL_MASK);
+////        SYSCON->SYSAHBCLKCTRL0 &= ~SYSCON_SYSAHBCLKCTRL0_SWM_MASK;
+//    	// TODO: Implementar PINASSING_Config para los canales distintos al LPC_I2C0.
+//        PINENABLE_Config( PE_I2C0_SDA, true );
+//        PINENABLE_Config( PE_I2C0_SCL, true );
+//    }
 
     i2c_->CFG = 0;
 
@@ -83,9 +131,9 @@ void I2C::begin(uint32_t baud)
     i2c_->CFG     = CFG_MSTEN;
 }
 
-void I2C::setTimeout(uint32_t loops)
+void I2C::setTimeout(uint32_t msec)
 {
-    timeout_ = loops;
+    timeout_ = msec;
 }
 
 int I2C::write(uint8_t addr7, const uint8_t *data, uint32_t len, bool stop)

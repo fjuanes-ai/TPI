@@ -23,14 +23,14 @@ bool sensores::parsear(const QByteArray &linea)
 
     QJsonObject o = doc.object();
 
-    if (!o.contains("ultrasonido") || !o.contains("acel_x") ||
-        !o.contains("acel_y")      || !o.contains("acel_z"))
+    if (!o.contains(ULTRASONIDO_JSON_STRING) || !o.contains(ACELERACION_X_JSON_STRING) ||
+        !o.contains(ACELERACION_Y_JSON_STRING)      || !o.contains(ACELERACION_Z_JSON_STRING))
         return false;
 
-    m_ultrasonido    = (uint16_t) o["ultrasonido"].toInt();
-    m_acelerometro_x = (float)    o["acel_x"].toDouble();
-    m_acelerometro_y = (float)    o["acel_y"].toDouble();
-    m_acelerometro_z = (float)    o["acel_z"].toDouble();
+    m_ultrasonido    = (uint16_t) o[ULTRASONIDO_JSON_STRING].toInt();
+    m_acelerometro_x = (float)    o[ACELERACION_X_JSON_STRING].toDouble();
+    m_acelerometro_y = (float)    o[ACELERACION_Y_JSON_STRING].toDouble();
+    m_acelerometro_z = (float)    o[ACELERACION_Z_JSON_STRING].toDouble();
 
     return true;
 }

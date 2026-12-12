@@ -85,6 +85,7 @@ class Uart : public ComunicacionAsincronica
 		void Transmit ( void * msg , uint32_t n );
 		uint8_t Receive ( void * msg , uint32_t n );
 		uint8_t Receive ( void * msg );
+		void SetupLoop( bool loop );
 
 		void UART_IRQHandler (void);
 	private:

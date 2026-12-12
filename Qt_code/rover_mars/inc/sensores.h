@@ -4,8 +4,11 @@
 #include "qt_includes.h"
 #include <cstdint>
 
-#define US_MIN_DISTANCE 20
-#define US_MAX_DISTANCE 2000
+
+#define ULTRASONIDO_JSON_STRING "ultrasonido"
+#define ACELERACION_X_JSON_STRING "acel_x"
+#define ACELERACION_Y_JSON_STRING "acel_y"
+#define ACELERACION_Z_JSON_STRING "acel_z"
 
 class sensores
 {
@@ -24,6 +27,7 @@ public:
     float acelerometro_z() const;
 
 private:
+
     uint16_t m_ultrasonido;
     float m_acelerometro_x;
     float m_acelerometro_y;

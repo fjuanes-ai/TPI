@@ -85,8 +85,8 @@ void MainWindow::SetupRemoteControl() {
 
     connect( ui->pushButtonLed, &QPushButton::toggled, this, [this](bool encendido) {
         qDebug() << "Flash:" << encendido;   // para verificar que se dispare
-        m_conexion->enviarComando( encendido ? conexion::comandos_t::COMANDO_LED_ON
-                                            : conexion::comandos_t::COMANDO_LED_OFF );
+        m_conexion->enviarComando( encendido ? comandos_t::COMANDO_LED_ON
+                                            : comandos_t::COMANDO_LED_OFF );
         ui->pushButtonLed->setText( encendido ? "Flash: ON" : "Flash: OFF" );
     });
 }
@@ -151,7 +151,7 @@ void MainWindow::alHacerClickConectar()
     else
     {
         ui->label_estado->setText( "Conectando..." );
-        m_conexion->conectar( ESP_IP, conexion::puerto_esp_webserver_t::ESP_PORT );
+        m_conexion->conectar( ESP_IP, puerto_esp_webserver_t::ESP_PORT );
         m_camara->iniciar();
         timer_elapsed_conection.restart();
     }

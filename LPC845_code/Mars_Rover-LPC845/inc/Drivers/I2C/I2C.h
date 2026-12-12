@@ -5,8 +5,12 @@
 #include "Drivers/LPC845.h"
 #include "Drivers/tipos.h"
 #include "Drivers/SwitchMatrix/swm.h"
+#include "Modulos/06-PerifericosTemporizados/perifericotemporizado.h"
 
-class I2C {
+#define __I2C_DEFAULT_TIMEOUT_MSEC	50
+#define __I2C_DEFAULT_BAUDRATE		100000
+
+class I2C : public PerifericoTemporizado {
 public:
 
     enum Result : int {
@@ -18,12 +22,24 @@ public:
         ERR_TIMEOUT    = -5
     };
 
+    typedef enum {
+    	I2C0,
+		I2C1,
+		I2C2,
+		I2C3
+    } I2C_channel_t;
+
     I2C(I2C_Type *inst, uint32_t srcClockHz);
 
-    // Inicializa el periferico. Para I2C0 configura tambien los pines fijos (PIO0_10/PIO0_11)
-    void begin(uint32_t baud = 100000);
+    I2C( I2C_channel_t canalI2C, uint32_t srcClockHz, uint32_t baudRate = __I2C_DEFAULT_BAUDRATE,
+    	 uint8_t portSDA = 0, uint8_t pinSDA = 11,
+    	 uint8_t portSCL = 0, uint8_t pinSCL = 10,
+		 uint32_t msecTimeout = __I2C_DEFAULT_TIMEOUT_MSEC );
 
-    void setTimeout(uint32_t loops);
+    // Inicializa el periferico. Para I2C0 configura tambien los pines fijos (PIO0_10/PIO0_11)
+    void begin(uint32_t baud = __I2C_DEFAULT_BAUDRATE);
+
+    void setTimeout(uint32_t msec);
 
     // Escribe len bytes. stop=false deja el bus retenido (repeated start luego).
     int write(uint8_t addr7, const uint8_t *data, uint32_t len, bool stop = true);
@@ -45,6 +61,8 @@ public:
     void irqHandler();                       // la llama I2Cn_IRQHandler
         static I2C* inst_[4];
 
+    void HandlerDelPeriferico();
+
 private:
 
    enum Phase : uint8_t { PH_IDLE, PH_ADDR, PH_DATA, PH_STOP };
@@ -56,18 +74,23 @@ private:
       void writeStep();
       void readStep();
 
-    volatile Phase    phase_ = PH_IDLE;
-    volatile bool     done_  = true;
-    volatile int      result_ = 0;
-    volatile uint32_t idx_   = 0;
-    uint8_t           *rxBuf_ = nullptr;
-    const uint8_t     *txBuf_ = nullptr;
-    uint32_t          len_   = 0;
-    bool              rd_    = false;
-    bool              stop_  = true;
-    I2C_Type *i2c_;
-    uint32_t  srcHz_;
-    uint32_t  timeout_;
+    volatile Phase    	phase_ = PH_IDLE;
+    volatile bool     	done_  = true;
+    volatile int      	result_ = 0;
+    volatile uint32_t 	idx_   = 0;
+    uint8_t           	*rxBuf_ = nullptr;
+    const uint8_t     	*txBuf_ = nullptr;
+    uint32_t          	len_   = 0;
+    bool              	rd_    = false;
+    bool              	stop_  = true;
+    I2C_Type 			*i2c_;
+    uint32_t  			srcHz_;
+    uint32_t 			baudrate_;
+    uint8_t				port_SDA;
+    uint8_t				pin_SDA;
+    uint8_t				port_SCL;
+    uint8_t				pin_SCL;
+    uint32_t  			timeout_;
 
 
     bool waitStat(uint32_t mask, uint32_t expected);

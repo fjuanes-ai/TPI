@@ -4,33 +4,30 @@
 #define SOCKET_TIMEOUT_MS   5000
 
 
-conexion::conexion(QObject *parent): QObject(parent), m_socket(new QTcpSocket(this))
-{
-//    qDebug() << "# Conexión (clase) #";
+conexion::conexion( QObject *parent ) :
+        QObject( parent ),
+        m_socket( new QTcpSocket(this) ) {
 
-//    qDebug() << "Connect readyRead -> onReadyRead works:" <<
-        connect( m_socket, &QTcpSocket::readyRead,
-                 this, &conexion::onReadyRead );
+    connect( m_socket, &QTcpSocket::readyRead,
+             this, &conexion::onReadyRead );
 
-//    qDebug() << "Connect connected -> onConnected works:" <<
-        connect( m_socket, &QTcpSocket::connected,
-                 this, &conexion::onConnected );
+    connect( m_socket, &QTcpSocket::connected,
+             this, &conexion::onConnected );
 
-//    qDebug() << "Connect disconnected -> onDisconnected works:" <<
-        connect( m_socket, &QTcpSocket::disconnected,
-                 this, &conexion::onDisconnected );
+    connect( m_socket, &QTcpSocket::disconnected,
+             this, &conexion::onDisconnected );
 
-//    qDebug() << "Connect errorOccurred -> onErrorOccurred works:" <<
-        connect( m_socket, &QTcpSocket::errorOccurred,
-                 this, &conexion::onErrorOccurred );
+    connect( m_socket, &QTcpSocket::errorOccurred,
+             this, &conexion::onErrorOccurred );
 }
 
 void conexion::conectar(const QString &host, uint32_t puerto)
 {
-    if (m_socket->state() == QAbstractSocket::ConnectedState)
+    if ( m_socket->state() == QAbstractSocket::ConnectedState )
         return;
 
-    m_buffer.clear();
+    m_buffer = new QByteArray;
+
     m_socket->connectToHost( host, puerto );
 
     QTimer::singleShot( SOCKET_TIMEOUT_MS, this, &conexion::timedOut );
@@ -52,6 +49,7 @@ void conexion::timedOut() {
 void conexion::desconectar()
 {
     m_socket->disconnectFromHost();
+    m_buffer->clear();
 }
 
 bool conexion::estaConectado() const
@@ -61,17 +59,19 @@ bool conexion::estaConectado() const
 
 void conexion::onReadyRead()
 {
-    m_buffer += m_socket->readAll();
+    *m_buffer += m_socket->readAll();
     int idx;
 
-    while ((idx = m_buffer.indexOf('\n')) != -1)
-    {
-        QByteArray linea = m_buffer.left(idx).trimmed();
-        m_buffer.remove(0, idx + 1);
+    while ( (idx = m_buffer->indexOf('\n')) != -1 ) {
+        QByteArray linea = m_buffer->left(idx).trimmed();
+        m_buffer->remove(0, idx + 1);
 
         if (!linea.isEmpty())
             emit lineaRecibida(linea);
     }
+
+    // m_buffer->clear();
+    // m_buffer = new QByteArray;
 }
 
 void conexion::onConnected()
