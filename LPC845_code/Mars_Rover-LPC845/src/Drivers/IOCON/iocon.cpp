@@ -101,7 +101,7 @@ void IOCON_Config_PIO( uint8_t input_port, uint8_t input_pin,
 	if ( enable )
 		IOCON->PIO[__IOCON_PIO_Register_Table[input_port][input_pin]] |=   input_mask;
 	else
-		IOCON->PIO[__IOCON_PIO_Register_Table[input_port][input_pin]] &= ~(input_mask); // Sin histéresis.
+		IOCON->PIO[__IOCON_PIO_Register_Table[input_port][input_pin]] &= ~(input_mask);
 
 
 	SYSCON->SYSAHBCLKCTRL0 &= ~(SYSCON_SYSAHBCLKCTRL0_IOCON_MASK);

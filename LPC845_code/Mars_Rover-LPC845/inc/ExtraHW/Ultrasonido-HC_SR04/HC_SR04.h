@@ -60,8 +60,8 @@
 			typedef enum HC_SR04_DistanceValues_millimeters_e {
 				DISTANCE_MIN		 	=	20,
 				DISTANCE_MAX		 	=	4000,
-				DISTANCE_NO_OBSTACLE  	=  	0,
-				DISTANCE_OUT_OF_RANGE 	=  	-1
+				DISTANCE_NO_OBSTACLE  	=  	((uint16_t)~0),
+				DISTANCE_OUT_OF_RANGE 	=  	((uint16_t)~0)
 			} HC_SR04_DistanceValues_millimeters_t;
 
 		private:

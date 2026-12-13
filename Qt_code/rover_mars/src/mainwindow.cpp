@@ -15,9 +15,6 @@ MainWindow::MainWindow( QWidget *parent ) :
 
     ui->setupUi(this);
 
-//    qDebug() << "### SIGNALS & SLOTS ###";
-//    qDebug() << "# Main Window #";
-
     timer_elapsed_conection.start();
 
     SetupCamera();
@@ -38,45 +35,36 @@ MainWindow::~MainWindow()
 void MainWindow::SetupCamera() {
     m_camara = new camara(this);
 
-
-//    qDebug() << "Connect nuevoFrame -> alRecibirImagen works:" <<
-        connect( m_camara, &camara::nuevoFrame,
-                 this, &MainWindow::alRecibirImagen );
+    connect( m_camara, &camara::nuevoFrame,
+             this, &MainWindow::alRecibirImagen );
 }
 
 
 void MainWindow::SetupConection() {
     m_conexion = new conexion(this);
 
+    connect( ui->pushButtonConectar, &QPushButton::clicked,
+             this, &MainWindow::alHacerClickConectar );
 
-//    qDebug() << "Connect Clicked -> alHacerClickConectar works:" <<
-        connect( ui->pushButtonConectar, &QPushButton::clicked,
-                 this, &MainWindow::alHacerClickConectar );
+    connect( m_conexion, &conexion::lineaRecibida,
+             this, &MainWindow::alRecibirDatos );
 
-//    qDebug() << "Connect datoRecibido -> alRecibirDatos works:" <<
-        connect( m_conexion, &conexion::lineaRecibida,
-                 this, &MainWindow::alRecibirDatos );
+    connect( m_conexion, &conexion::conectado,
+             this, &MainWindow::alConectar );
 
-//    qDebug() << "Connect conectado -> alConectar works:" <<
-        connect( m_conexion, &conexion::conectado,
-                 this, &MainWindow::alConectar );
+    connect( m_conexion, &conexion::desconectado,
+             this, &MainWindow::alDesconectar );
 
-//    qDebug() << "Connect desconectado -> alDesconectar works:" <<
-        connect( m_conexion, &conexion::desconectado,
-                 this, &MainWindow::alDesconectar );
-
-//    qDebug() << "Connect errorSocket -> alFallarLaConexion works:" <<
-        connect( m_conexion, &conexion::errorSocket,
-                 this, &MainWindow::alFallarLaConexion );
+    connect( m_conexion, &conexion::errorSocket,
+             this, &MainWindow::alFallarLaConexion );
 }
 
 
 void MainWindow::SetupRemoteControl() {
     controlRemoto_Atajos = new ControlRemoto( ui->tab_cam );
 
-//    qDebug() << "Connect Comando Teclado -> Enviar Comando works:" <<
-        connect( controlRemoto_Atajos, &ControlRemoto::SIGNAL_Comando_Teclado,
-                 m_conexion, &conexion::enviarComando );
+    connect( controlRemoto_Atajos, &ControlRemoto::SIGNAL_Comando_Teclado,
+             m_conexion, &conexion::enviarComando );
 
     ui->pushButtonLed->setCheckable(true);
     ui->pushButtonLed->setChecked(false);
@@ -135,10 +123,8 @@ void MainWindow::SetupGraphics() {
     ui->widgetGrafico_Ultrasonido->xAxis->setRange( 0, TAM_EJE, Qt::AlignLeft );
     ui->widgetGrafico_Ultrasonido->setInteraction( QCP::iRangeDrag, true );
 
-
-//    qDebug() << "Connect timeout -> plotData works:" <<
-        connect( &timer_plot, &QTimer::timeout,
-                 this, &MainWindow::plotData );
+    connect( &timer_plot, &QTimer::timeout,
+             this, &MainWindow::plotData );
 }
 
 void MainWindow::alHacerClickConectar()
@@ -153,7 +139,22 @@ void MainWindow::alHacerClickConectar()
         ui->label_estado->setText( "Conectando..." );
         m_conexion->conectar( ESP_IP, puerto_esp_webserver_t::ESP_PORT );
         m_camara->iniciar();
+
         timer_elapsed_conection.restart();
+        timer_plot.stop();
+        lastPointKey = 0;
+
+        ui->widgetGrafico_Acelerometro_X->graph( 0 )->rescaleValueAxis();
+        ui->widgetGrafico_Acelerometro_X->replot();
+
+        ui->widgetGrafico_Acelerometro_Y->graph( 0 )->rescaleValueAxis();
+        ui->widgetGrafico_Acelerometro_Y->replot();
+
+        ui->widgetGrafico_Acelerometro_Z->graph( 0 )->rescaleValueAxis();
+        ui->widgetGrafico_Acelerometro_Z->replot();
+
+        ui->widgetGrafico_Ultrasonido->graph( 0 )->rescaleValueAxis();
+        ui->widgetGrafico_Ultrasonido->replot();
     }
 }
 
@@ -168,7 +169,7 @@ void MainWindow::alRecibirDatos( const QByteArray &linea ) {
 
 void MainWindow::plotData() {
     double key = timer_elapsed_conection.elapsed() / 1000.0;
-    static double lastPointKey = 0;
+    // static double lastPointKey = 0;
 
     if( key - lastPointKey > 0.1 ) {
         graficosAcelerometro[X_AXIS]->addData( key, (double)m_sensores.acelerometro_x() );
@@ -178,8 +179,6 @@ void MainWindow::plotData() {
         lastPointKey = key;
     }
 
-
-    /* make key axis range scroll right with the data at a constant range of 8. */
     ui->widgetGrafico_Acelerometro_X->graph( 0 )->rescaleValueAxis();
     ui->widgetGrafico_Acelerometro_X->replot();
 

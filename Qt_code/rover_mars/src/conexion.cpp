@@ -48,6 +48,7 @@ void conexion::timedOut() {
 
 void conexion::desconectar()
 {
+    m_socket->write( CLOSE_MSG );
     m_socket->disconnectFromHost();
     m_buffer->clear();
 }

@@ -12,6 +12,7 @@
  **********************************************************************************************************************************/
 #include "Modulos/12-USART/Uart.h"
 #include "Drivers/SwitchMatrix/swm.h"
+#include "Drivers/IOCON/iocon.h"
 
 /***********************************************************************************************************************************
  *** DEFINES PRIVADOS AL MODULO
@@ -136,9 +137,11 @@ Uart::Uart(
 				| ( 0 << 11 )					// 0=ASINCRONICA 1=SINCRONICA
 				| ( 0 << 15 );					// 0=N/LOOP 1=LOOP. Puentea Rx con Tx.
 
+//	IOCON_Config_PIO( portTx, pinTx, input_mask, enable );
+	IOCON_Config_PIO( portRx, pinRx, __IOCON_MODE_PULL_UP_MASK, true );
 
-	// OSR vale por default 16 = 0xF
-	m_usart->OSR = 0xF;
+	// OSR vale por default 15 = 0x0F
+//	m_usart->OSR = 0x0F;
 	USARTS[usart]->BRG = (( FREQ_CLOCK / baudrate ) / ( m_usart->OSR + 1 )) - 1;
 
 	USARTS[usart]->INTENSET |= ( 1 << 0 );		// RX interrupcion

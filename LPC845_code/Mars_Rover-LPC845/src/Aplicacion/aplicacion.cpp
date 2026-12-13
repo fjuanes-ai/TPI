@@ -183,15 +183,18 @@ void Serial_Transmitir() {
 	// ### Obtención de valores ###
 
 	// ## Ultrasonido ##
-	distancia = sensor_hc_sr04.GetDistance_mm();
+	// >>> DEBUG <<<
+//	distancia = sensor_hc_sr04.GetDistance_mm();
+	distancia = 314;
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
 		trama[ultrasonidoTramaPos + i] = ((int8_t *) &distancia)[i];
 	}
 
 	// ## Acelerómetro ##
-
-	imu.update( 0.010f );
-	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
+	// >>> DEBUG <<<
+//	imu.update( 0.010f );
+//	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
+	aceleracion = Mpu6000::Vec3{ 1.3, 2.0, 9.81 };
 	// X-Y-Z
 	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
 		trama[acelerometroXTramaPos + i] = ((int8_t *) &(aceleracion.x))[i];
@@ -222,6 +225,7 @@ void Serial_Desentramar() {
 	uint32_t 	nByteRx = 0;
 	uint8_t 	datosRx[__UART1_MAX_RX];
 	uint8_t 	buffer[__UART1_MAX_RX];
+	uint8_t		temp;
 
 
 	for ( uint8_t index = 0; index < __UART1_MAX_RX; ++index ) {
@@ -234,11 +238,13 @@ void Serial_Desentramar() {
 //	__Serial_Timeout_expired = false;
 
 	// Recibe y guarda los datos de la Uart (Rx).
-	serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
+	temp = serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
 
-	serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
-	serialDEBUG.Transmit( "<< Comandos entrantes:   " );
-	serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
+	if ( temp ) {
+		serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
+		serialDEBUG.Transmit( "<< Comandos entrantes:   " );
+		serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
+	}
 
 	for ( uint8_t i = 0; i < __UART1_MAX_RX; ++i ) {
 

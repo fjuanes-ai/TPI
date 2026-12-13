@@ -68,6 +68,7 @@ class MainWindow : public QMainWindow
 
         // # Vector de datos #
         QSharedPointer<QCPAxisTickerTime> timeTicker;
+        double lastPointKey;
 };
 
 #endif // MAINWINDOW_H

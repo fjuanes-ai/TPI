@@ -38,8 +38,8 @@
 	#define	__MOTOR_PRINCIPAL_IN2_PORT	0
 	#define	__MOTOR_PRINCIPAL_IN2_PIN	19
 //	#define	__MOTOR_VIRAJE_PIN_MOVIBLE	PA_SCT_OUT1
-//	#define	__MOTOR_VIRAJE_ENA_PORT		0
-//	#define	__MOTOR_VIRAJE_ENA_PIN		20
+//	#define	__MOTOR_VIRAJE_ENB_PORT		0
+//	#define	__MOTOR_VIRAJE_ENB_PIN		20
 	#define	__MOTOR_VIRAJE_IN1_PORT		0
 	#define	__MOTOR_VIRAJE_IN1_PIN		21
 	#define	__MOTOR_VIRAJE_IN2_PORT		0
@@ -54,8 +54,8 @@
 	#define __UART0_TX_PIN				25
 	#define __UART0_USART_x				0
 	#define __UART0_BAUDRATE			9600
-	#define __UART0_MAX_RX				5
-	#define __UART0_MAX_TX				150
+	#define __UART0_MAX_RX				250
+	#define __UART0_MAX_TX				250
 	// UART1: Comunicación LPC-ESP.
 	#define __UART1_RX_PORT				0
 	#define __UART1_RX_PIN				23	// TODO: Revisar...

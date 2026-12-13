@@ -9,6 +9,9 @@
  * Se transmiten datos binarios.
  */
 
+#define CLOSE_MSG "#CLOSE#"
+
+
 typedef enum trama_e {
 	INICIO_DE_TRAMA = '[',
 	FIN_DE_TRAMA = ']',
@@ -158,7 +161,28 @@ void TransmitirInstrucciones( uint8_t *inputBuffer, const int8_t bufferSize ) {
 
 
 void ProcesarDatos( uint8_t *inputBuffer, const int8_t bufferSize ) {
+    char *tempBuffer = (char *) malloc( bufferSize + 1 );
+
+    if ( !tempBuffer ) {
+        return;
+    }
+
+    tempBuffer[bufferSize] = '\0';
+
+    memcpy( (void *)tempBuffer, (void *)inputBuffer, bufferSize );
+
+    Serial.printf( "[Trama recibida]\n"
+                   "%s\n", tempBuffer );
+
     procesarTrama( inputBuffer, bufferSize, &distancia, &aceleracion_x, &aceleracion_y, &aceleracion_z );
+
+    Serial.printf( "[Datos leídos]\n" );
+    Serial.printf( "distancia (mm) = %d\n"
+                   "aceleración x = %f\n"
+                   "aceleración y = %f\n"
+                   "aceleración z = %f\n\n", &distancia, &aceleracion_x, &aceleracion_y, &aceleracion_z );
+
+    free( tempBuffer );
 }
 
 
@@ -288,11 +312,19 @@ void mandarInstrucciones() {
             if ( bytesRead == 0 )
                 return;
 
-            MdE_TramaRx( comando, bytesRead, COMANDO_TAM, TransmitirInstrucciones );
+            if ( !strstr( (char *)comando, CLOSE_MSG ) ) {
+                //MdE_TramaRx( comando, bytesRead, COMANDO_TAM, TransmitirInstrucciones );
+                TransmitirInstrucciones( comando, bytesRead );
+            } else {
+                tcpClient.flush();
+                tcpClient.stop();
+                Serial.printf("[TCP] Cliente Qt desconectado.\n");
+            }
         }
         
-    } else {
+    } 
+    /*else {
         tcpClient.flush();
         tcpClient.stop();
-    }
+    }*/
 }

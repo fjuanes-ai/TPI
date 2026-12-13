@@ -98,7 +98,7 @@ void Inicializar() {
 
 //	### Hardware ###
 //	## UART DEBUG (VCOM) ##
-	serialDEBUG.SetupLoop( true );
+	serialDEBUG.Transmit( "### Iniciando debug LPC845 ###\n" );
 
 //	## I2C ##
 	i2c.begin( 400e3 );

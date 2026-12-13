@@ -9,6 +9,8 @@
 // IWYU pragma: end_exports
 
 
+#define CLOSE_MSG "#CLOSE#"
+
 typedef enum trama_e {
     INICIO_TRAMA = '[',
     FIN_TRAMA = ']'
