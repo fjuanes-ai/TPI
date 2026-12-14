@@ -56,77 +56,38 @@ Uart::Uart(
 		uint32_t maxRx ,			// Tamaño del buffer de RX
 		uint32_t maxTx)				// Tamaño del buffer de RX
 {
-	uint8_t iser ;
-	m_usart = USARTS[usart];					// USART seleccionada
+//	uint8_t iser ;
+	const uint32_t sysconClkMaskTable[5]= {
+			(uint32_t)1 << 14, (uint32_t)1 << 15, (uint32_t)1 << 16, (uint32_t)1 << 30, (uint32_t)1 << 31
+	};
+	const uint8_t iserTable[5] 		 	= { 3, 4, 5, 30, 31 };
+	const uint8_t pinAssingTableRx[5] 	= { PA_U0_RXD, PA_U1_RXD, PA_U2_RXD, PA_U3_RXD, PA_U4_RXD };
+	const uint8_t pinAssingTableTx[5] 	= { PA_U0_TXD, PA_U1_TXD, PA_U2_TXD, PA_U3_TXD, PA_U4_TXD };
+
+
+	m_usart = USARTS[usart];			// USART seleccionada
 
 	m_bufferRX = new uint8_t[ maxRx ];	// buffer de Rx
 	m_inxRxIn = m_inxRxOut = 0;			// indices del bufer e Rx
 	m_maxRx = maxRx;					// tamaño del buffer de Rx
 
-	m_bufferTX = new uint8_t[maxTx];	// buffer de Tx
+	m_bufferTX = new uint8_t[ maxTx ];	// buffer de Tx
 	m_inxTxIn = m_inxTxOut = 0;			// indices del bufer e Tx
 	m_maxTx = maxTx;					// tamaño del buffer de Tx
 
 	m_flagTx = false ;					// flag de fin de Tx
 
-	switch ( usart )
-	{
-		case 0:
-			g_usart[ 0 ] = this ;
-			SYSCON->SYSAHBCLKCTRL0 |= ( 1 << 14 );
-			// Reseteo del periférico:
-			SYSCON->PRESETCTRL0 &= ~(0x1 << 14);
-			SYSCON->PRESETCTRL0 |=  (0x1 << 14);
-			iser = 3 ;
-			SYSCON->FCLKSEL[ 0 ] = 1;
-			PINASSIGN_Config(PA_U0_TXD, portTx, pinTx);
-			PINASSIGN_Config(PA_U0_RXD, portRx, pinRx);
-			break;
-		case 1:
-			g_usart[ 1 ] = this ;
-			SYSCON->SYSAHBCLKCTRL0 |= ( 1 << 15 );
-			// Reseteo del periférico:
-			SYSCON->PRESETCTRL0 &= ~(0x1 << 15);
-			SYSCON->PRESETCTRL0 |=  (0x1 << 15);
-			iser = 4 ;
-			SYSCON->FCLKSEL[ 1 ] = 1;
-			PINASSIGN_Config(PA_U1_TXD, portTx, pinTx);
-			PINASSIGN_Config(PA_U1_RXD, portRx, pinRx);
-			break;
-		case 2:
-			g_usart[ 2 ] = this ;
-			SYSCON->SYSAHBCLKCTRL0 |= ( 1 << 16 );
-			// Reseteo del periférico:
-			SYSCON->PRESETCTRL0 &= ~(0x1 << 16);
-			SYSCON->PRESETCTRL0 |=  (0x1 << 16);
-			iser = 5 ;
-			SYSCON->FCLKSEL[ 2 ] = 1;
-			PINASSIGN_Config(PA_U2_TXD, portTx, pinTx);
-			PINASSIGN_Config(PA_U2_RXD, portRx, pinRx);
-			break;
-		case 3:
-			g_usart[ 3 ] = this ;
-			SYSCON->SYSAHBCLKCTRL0 |= ( 1 << 30 );
-			// Reseteo del periférico:
-			SYSCON->PRESETCTRL0 &= ~(0x1 << 30);
-			SYSCON->PRESETCTRL0 |=  (0x1 << 30);
-			iser = 30 ;
-			SYSCON->FCLKSEL[ 3 ] = 1;
-			PINASSIGN_Config(PA_U3_TXD, portTx, pinTx);
-			PINASSIGN_Config(PA_U3_RXD, portRx, pinRx);
-			break;
-		case 4:
-			g_usart[ 4 ] = this ;
-			SYSCON->SYSAHBCLKCTRL0 |= ( 1 << 31 );
-			// Reseteo del periférico:
-			SYSCON->PRESETCTRL0 &= ~(0x1 << 31);
-			SYSCON->PRESETCTRL0 |=  (0x1 << 31);
-			iser = 31 ;
-			SYSCON->FCLKSEL[ 4 ] = 1;
-			PINASSIGN_Config(PA_U4_TXD, portTx, pinTx);
-			PINASSIGN_Config(PA_U4_RXD, portRx, pinRx);
-			break;
-	}
+	g_usart[usart] = this;
+
+	SYSCON->SYSAHBCLKCTRL0 	|=  (sysconClkMaskTable[usart]);
+
+	// Reseteo del periférico:
+	SYSCON->PRESETCTRL0 	&= ~(sysconClkMaskTable[usart]);
+	SYSCON->PRESETCTRL0 	|=  (sysconClkMaskTable[usart]);
+	SYSCON->FCLKSEL[usart] 	 =   0x0;
+
+	PINASSIGN_Config(pinAssingTableTx[usart], portTx, pinTx);
+	PINASSIGN_Config(pinAssingTableRx[usart], portRx, pinRx);
 
 
 	USARTS[usart]->CFG = ( 0 << 0 )				// 0=DISABLE 1=ENABLE
@@ -146,9 +107,7 @@ Uart::Uart(
 
 	USARTS[usart]->INTENSET |= ( 1 << 0 );		// RX interrupcion
 
-	NVIC->ISER[0] |= ( 1 << iser ); 			// habilitamos UART_IRQ
-
-//	USARTS[usart]->CTL |=	(0x1 << 6);			// Se deshabilita transmisión (Tx) después de cada caracter.
+	NVIC->ISER[0] |= ( 1 << iserTable[usart] ); // habilitamos UART_IRQ
 
 	USARTS[usart]->CFG |= 	( 1 << 0 );			// habilitamos USART
 }

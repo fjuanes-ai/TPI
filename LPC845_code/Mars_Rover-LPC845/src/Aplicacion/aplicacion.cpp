@@ -209,6 +209,8 @@ void Serial_Transmitir() {
 	serialDEBUG.Transmit( trama, txSize );
 
 
+	delete [] trama;
+
 	timer_TxDelay.TimerStart( SERIAL_TX_DELAY, Timer::bases_t::DEC, Serial_Transmitir );
 }
 
