@@ -371,6 +371,8 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 
                 if ( endIndex > tramaSize ) {
                     // < ERROR > Superó tamaño de trama.
+                    // Para no descartar lectura parcial (sabiendo que bufferSize puede ser mayor a tramaSize),
+                    // se vuelve al inicio de la máquina.
 
                     endIndex = 0;
                     ret = false;

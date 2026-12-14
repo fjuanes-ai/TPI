@@ -53,8 +53,8 @@
 		public:
 			typedef enum HC_SR04_TimeValues_microSeconds_e {
 				TIME_MIN		 =	100,
-				TIME_MAX		 =	18000,
-				TIME_NO_OBSTACLE =  36000
+				TIME_MAX		 =	30000,
+				TIME_NO_OBSTACLE =  60000
 			} HC_SR04_TimeValues_microSeconds_t;
 
 			typedef enum HC_SR04_DistanceValues_millimeters_e {
@@ -77,8 +77,14 @@
 			//
 
 		private:
-			uint16_t		__distance_millimeters;
-			uint16_t		__ticksUpdateCount;
+//			bool			waitingSetup;
+			bool 			risingEdge;
+//			bool 			fallingEdge;
+			uint32_t		registeredPulses;
+
+			__IO uint16_t	__measuredTime_microSec;
+			__IO uint16_t	__distance_millimeters;
+			__IO uint16_t	__ticksUpdateCount;
 
 			// ## MAT = TRIG ##
 			uint8_t			__MATchannelTRIG;
@@ -90,15 +96,10 @@
 			// ## CAP = ECHO ##
 			uint8_t			__CAPchannelECHO_risingEdge;
 			uint8_t			__CAPchannelECHO_fallingEdge;
-			uint32_t		__initialCAPvalue;
-			uint32_t		__finalCAPvalue;
-
-			uint16_t		__measuredTime_microSec;
+			__IO uint32_t	__initialCAPvalue;
+			__IO uint32_t	__finalCAPvalue;
 
 			CTimer		   *__CTimerFeatures;
-
-			// ## Datos seriales (UART) ##
-			uint8_t 		__datosTx[__TX_BYTES_SIZE];
 
 
 		// ### Métodos ###

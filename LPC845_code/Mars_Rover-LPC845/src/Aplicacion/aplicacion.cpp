@@ -183,18 +183,18 @@ void Serial_Transmitir() {
 	// ### Obtención de valores ###
 
 	// ## Ultrasonido ##
+	distancia = sensor_hc_sr04.GetDistance_mm();
 	// >>> DEBUG <<<
-//	distancia = sensor_hc_sr04.GetDistance_mm();
-	distancia = 314;
+//	distancia = 314;
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
 		trama[ultrasonidoTramaPos + i] = ((int8_t *) &distancia)[i];
 	}
 
 	// ## Acelerómetro ##
+	imu.update( 0.010f );
+	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
 	// >>> DEBUG <<<
-//	imu.update( 0.010f );
-//	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
-	aceleracion = Mpu6000::Vec3{ 1.3, 2.0, 9.81 };
+//	aceleracion = Mpu6000::Vec3{ 1.3, 2.0, 9.81 };
 	// X-Y-Z
 	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
 		trama[acelerometroXTramaPos + i] = ((int8_t *) &(aceleracion.x))[i];
@@ -281,15 +281,18 @@ void Serial_Desentramar() {
 					break;
 				}
 
-				if ( nByteRx >= __UART1_MAX_RX ) {
+				if ( nByteRx >= TAM_TRAMA_COMANDO ) {
 					nByteRx = 0;
 					__serial_errorFlag = true;
+
+					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
 					break;
 				}
 
 				if ( tmpDatoInput_Rx == trama_sensores_t::FIN_DE_TRAMA ) {
 					procesarTrama( buffer, nByteRx );
 					nByteRx = 0;
+					__serial_errorFlag = false;
 
 					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
 					break;

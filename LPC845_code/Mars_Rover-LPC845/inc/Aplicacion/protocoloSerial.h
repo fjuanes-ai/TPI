@@ -56,7 +56,8 @@
         COMANDO_IZQUIERDA = 'A',
         COMANDO_RETROCEDER = 'S',
         COMANDO_DERECHA = 'D',
-        COMANDO_FRENAR = ' '
+        COMANDO_FRENAR = ' ',
+		TAM_TRAMA_COMANDO = 3
     } comandos_t;
 
 
