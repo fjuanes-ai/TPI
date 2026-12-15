@@ -1,17 +1,18 @@
 #pragma once
 #include <Arduino.h>
+#include "wifi_app.h"
 #include "protocoloSerial.h"
 
 #define ESP_RX_PIN    14 /* TX del LPC */
 #define ESP_TX_PIN    15 /* RX ""  ""  */
-//#define TRAMA_TAM   7	//old
-#define TRAMA_TAM     TAM_TRAMA_SENSORES_TX
-#define UART_RX_SIZE  (uint32_t)(3*TRAMA_TAM)
-#define COMANDO_TAM   3
-#define TCP_TX_SIZE   (uint32_t)(3*COMANDO_TAM)
-#define BAUDRATE_UART 9600
 #define LED_FLASH_PIN 4
 #define ESP_LED       33 
+#define BAUDRATE_UART 9600
+#define UART_RX_SIZE  (uint32_t)(3*TAM_TRAMA_SENSORES_TX)
+#define TCP_TX_SIZE   (uint32_t)(3*COMANDO_TAM)
+//#define TRAMA_TAM   7	//old
+//#define TRAMA_TAM     TAM_TRAMA_SENSORES_TX
+//#define COMANDO_TAM   3
 
 void iniciarSensorUART();       /*  configura LPCSerial y el TcpServer  */
 void procesarSensoresUART();    /*  llamar en loop()  */

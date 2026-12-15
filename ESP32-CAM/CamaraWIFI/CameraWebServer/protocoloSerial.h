@@ -38,9 +38,11 @@
 		CAR_EJE_X = 'x',
 		CAR_EJE_Y = 'y',
 		CAR_EJE_Z = 'z',
-        CERRAR_CONEXION = 'Q',
+        CAR_CERRAR_CONEXION = 'Q',
 		N_SENSORES_TX = 4,
-		TAM_TRAMA_SENSORES_TX = 30
+		TAM_TRAMA_SENSORES_TX = 30,
+        COMANDO_TAM = 3,
+        TCP_TX_SIZE = (uint32_t)(3*COMANDO_TAM)
 	} trama_sensores_t;
 
 

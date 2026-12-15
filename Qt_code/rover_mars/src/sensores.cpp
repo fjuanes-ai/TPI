@@ -23,8 +23,10 @@ bool sensores::parsear(const QByteArray &linea)
 
     QJsonObject o = doc.object();
 
-    if (!o.contains(ULTRASONIDO_JSON_STRING) || !o.contains(ACELERACION_X_JSON_STRING) ||
-        !o.contains(ACELERACION_Y_JSON_STRING)      || !o.contains(ACELERACION_Z_JSON_STRING))
+    if ( !o.contains(ULTRASONIDO_JSON_STRING)   ||
+         !o.contains(ACELERACION_X_JSON_STRING) ||
+         !o.contains(ACELERACION_Y_JSON_STRING) ||
+         !o.contains(ACELERACION_Z_JSON_STRING) )
         return false;
 
     m_ultrasonido    = (uint16_t) o[ULTRASONIDO_JSON_STRING].toInt();

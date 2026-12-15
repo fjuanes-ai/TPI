@@ -12,13 +12,14 @@
 #define CLOSE_MSG       "#CLOSE#"
 #define MAX_JSON_BYTES  80
 
-static const uint16_t TCP_PORT = 3333;
+//static const uint16_t   TCP_PORT = 3333;
 
-static HardwareSerial LPCSerial(2);
-static WiFiServer tcpServer(TCP_PORT);
-static WiFiClient tcpClient;
+static HardwareSerial   LPCSerial(2);
+static WiFiServer       tcpServer(TCP_PORT);
+static WiFiClient       tcpClient;
 
-bool    isClientConnected;
+static bool             isClientConnected = false;
+uint8_t                 outputBuffer[UART_RX_SIZE];
 
 
 // ## Serial ##
@@ -28,14 +29,14 @@ typedef enum Estados_Serial_e {
 	ESPERANDO_FIN_DE_TRAMA
 } Estados_Serial_t;
 
-Estados_Serial_t estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
+static Estados_Serial_t estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
 
 
 // ## Datos de Sensores ##
-uint16_t    distancia = 0;
-float 		aceleracion_x = 0.0; 
-float 		aceleracion_y = 0.0; 
-float 		aceleracion_z = 0.0; 
+static uint16_t    	distancia = 0;
+static float 		aceleracion_x = 0.0; 
+static float 		aceleracion_y = 0.0; 
+static float 		aceleracion_z = 0.0; 
 
 
 
@@ -69,8 +70,12 @@ void procesarSensoresUART() {
     } 
     
 
+    // TRUE = lectura exitosa y completa (no parcial).
     if ( leerLineaUART() ) {
-        sprintf( json, "{\"ultrasonido\":%d,\"acel_x\":%.2f,\"acel_y\":%.2f,\"acel_z\":%.2f}", 
+        // \n al final para poder identificar su fin.
+        // %h = short | %u = unsigned
+        sprintf( json, "{\"ultrasonido\":%hu,\"acel_x\":%.2f,\"acel_y\":%.2f,\"acel_z\":%.2f}\n", 
+        //sprintf( json, "{\"ultrasonido\":%d,\"acel_x\":%.2f,\"acel_y\":%.2f,\"acel_z\":%.2f}", 
                  distancia, aceleracion_x, aceleracion_y, aceleracion_z );
 
         Serial.printf( "[Json final]\n" 
@@ -120,22 +125,22 @@ bool leerLineaUART() {
     if ( nBytesRead <= 0 )
         return false;
 
-    Serial.printf( "[Trama leída UART]\n" );
+    /*Serial.printf( "[Trama leída UART]\n" );
     for ( uint8_t index = 0; index < nBytesRead; ++index ) {
         if ( !isascii( rxBuffer[index] ) )
             Serial.printf( "%X", rxBuffer[index] );
         else 
             Serial.printf( "%c", rxBuffer[index] );
     }
-    Serial.printf( "\n" );
+    Serial.printf( "\n" );*/
 
-    return MdE_TramaRx( rxBuffer, nBytesRead, TRAMA_TAM, ProcesarDatos );
+    return MdE_TramaRx( rxBuffer, nBytesRead, TAM_TRAMA_SENSORES_TX, ProcesarDatos );
 }
 
 
 void ProcesarDatos( uint8_t *inputBuffer, const int8_t bufferSize ) {
 
-    Serial.printf( ">>> ProcesarDatos( inputBuffer = %p, bufferSize = %d )\n", inputBuffer, bufferSize );
+    //Serial.printf( ">>> ProcesarDatos( inputBuffer = %p, bufferSize = %d )\n", inputBuffer, bufferSize );
 
     if ( bufferSize == 0 ) {
         return;
@@ -143,11 +148,11 @@ void ProcesarDatos( uint8_t *inputBuffer, const int8_t bufferSize ) {
 
     procesarTrama( inputBuffer, bufferSize, &distancia, &aceleracion_x, &aceleracion_y, &aceleracion_z );
 
-    Serial.printf( "[Datos leídos]\n" );
+    /*Serial.printf( "[Datos leídos]\n" );
     Serial.printf( "distancia (mm) = %d\n"
                    "aceleración x = %f\n"
                    "aceleración y = %f\n"
-                   "aceleración z = %f\n\n", distancia, aceleracion_x, aceleracion_y, aceleracion_z );
+                   "aceleración z = %f\n\n", distancia, aceleracion_x, aceleracion_y, aceleracion_z );*/
 }
 
 
@@ -325,34 +330,33 @@ void TransmitirInstrucciones( uint8_t *inputBuffer, const int8_t bufferSize ) {
  */
 bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t tramaSize, void (*callback)( uint8_t *inputBuffer, const int8_t bufferSize ) ) {
     uint8_t         buf;
-    static uint8_t  *outputBuffer = nullptr;
-    static uint8_t  endIndex = 0;
+    //static uint8_t  *outputBuffer = nullptr;
+    static uint32_t endIndex = 0;			    // Estático para tramas parciales.
+    static bool     partialRead = true;
     bool            ret = false;
 
-    /*
-    if ( bufferSize < tramaSize )
-        return false;
-    */
 
     //Serial.printf( ">>> MdE_TramaRx( inputBuffer = %p, bufferSize = %d, tramaSize = %d, callback = %p )\n", inputBuffer, bufferSize, tramaSize, callback );
 
     if ( !callback || !inputBuffer || bufferSize <= 0 ) 
         return false;
 
-    if ( !outputBuffer ) {
+    // ### Versión DINÁMICO ###
+    /*if ( !outputBuffer ) {
         outputBuffer = (uint8_t *) calloc( bufferSize, sizeof(uint8_t) );
         if ( !outputBuffer ) 
             return false;
-    }
+    }*/
 
     for ( uint16_t index = 0; index < bufferSize; ++index ) {
 
         buf = inputBuffer[index];
 
-        //Serial.printf( "> buf = %X, index = %d\n", buf, index );
+        //Serial.printf( "> buf = %X, index = %d, endIndex = %d, estado_Serial = %d\n", buf, index, endIndex, estado_Serial );
 
-        if ( buf == CERRAR_CONEXION && tramaSize == COMANDO_TAM ) {
+        if ( buf == CAR_CERRAR_CONEXION && tramaSize == COMANDO_TAM ) {
             isClientConnected = false;
+            partialRead = false;
             break;
         }
         
@@ -361,6 +365,8 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 			case Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA:
 
 				if ( buf == trama_sensores_t::INICIO_DE_TRAMA ) {
+                    endIndex = 0;
+                    partialRead = true;
 					estado_Serial = Estados_Serial_t::ESPERANDO_FIN_DE_TRAMA;
 				}
 
@@ -369,19 +375,22 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 
 			case Estados_Serial_t::ESPERANDO_FIN_DE_TRAMA:
 
-                if ( endIndex > tramaSize ) {
+                if ( endIndex + 2 > tramaSize ) {   // Se suma 2 porque "endIndex" no cuenta los caracteres de trama.
                     // < ERROR > Superó tamaño de trama.
                     // Para no descartar lectura parcial (sabiendo que bufferSize puede ser mayor a tramaSize),
                     // se vuelve al inicio de la máquina.
+                    Serial.printf( ">>> ERROR <<< Superó el tamaño de trama\n" );
+                    Serial.printf( "endIndex = %d, tramaSize = %d\n", endIndex, tramaSize );
 
                     endIndex = 0;
                     ret = false;
+                    partialRead = false;    // Se reinicia la lectura.
                     estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
 
                     break;
                 }
 
-                if ( (uint32_t)endIndex + 2 == (uint32_t)tramaSize ) {
+                if ( (uint32_t)endIndex + 2 == (uint32_t)tramaSize ) {	// Para evitar overflows, + 2...
                     if ( buf == trama_sensores_t::FIN_DE_TRAMA ) {
                         //Serial.printf( "> Llegó al final de trama. Ejecutando callback...   \n" );
                         
@@ -391,23 +400,59 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 
                         endIndex = 0;
                         ret = true;    
+                        partialRead = false;    // Completó la lectura.
                         estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
 
                         break;
-                    } 
-                } else if ( endIndex < tramaSize ) { 
+                    } else {
+						// Llegó al tamaño indicado, pero no llegó fin de trama. 
+						// LECTURA PARCIAL.
+                        Serial.printf( "> Lectura parcial, endIndex = %d\n", endIndex );
+						
+                        // Conserva el índice.
+						//endIndex = 0;
+						ret = false;
+                        partialRead = true;     // Para continuar la lectura en el siguiente llamado.
+						estado_Serial = Estados_Serial_t::ESPERANDO_FIN_DE_TRAMA;
+                        // Sigue en el mismo estado.
+					}
+                } else if ( endIndex + 2 < tramaSize ) { 
                     // Sigue registrando Bytes.
 
 					outputBuffer[endIndex] = buf;
 					++endIndex;
+                    partialRead = true;         // Para no liberar memoria.
 
 					break;
+                }
+
+                // Protección
+                if ( endIndex >= UART_RX_SIZE ) {
+
+                    Serial.printf( ">>> ERROR <<< Superó el tamaño del buffer sin detectar trama. Reiniciando buffer. \n" );
+
+                    endIndex = 0;
+                    ret = false;    
+                    partialRead = false;
+
+                    estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
+                    break;
                 }
         }
     }
 
-    free( outputBuffer );
-    outputBuffer = nullptr;     // Por static.
+    if ( !partialRead ) {
+        // ### Versión DINÁMICO ###
+        /*if ( !outputBuffer ) {
+            free( outputBuffer );
+            outputBuffer = nullptr;
+        }*/
+
+        // ### Versión GLOBAL ###
+        for ( uint8_t i = 0; i < UART_RX_SIZE; ++i ) {
+            outputBuffer[i] = 0;
+        }
+    }
 
     return ret;
 }

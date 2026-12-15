@@ -32,7 +32,8 @@ typedef enum comandos_e {
     COMANDO_IZQUIERDA = 'A',
     COMANDO_RETROCEDER = 'S',
     COMANDO_DERECHA = 'D',
-    COMANDO_FRENAR = ' '
+    COMANDO_FRENAR = ' ',
+    TAM_TRAMA_COMANDO = 3
 } comandos_t;
 
 typedef enum puerto_esp_webserver_e {
@@ -55,11 +56,11 @@ class conexion : public QObject {
                                 const trama_t inicioDeTrama, const trama_t finDeTrama );
 
     signals:
-        void lineaRecibida(const QByteArray &linea);   /*una línea completa (json) lista para parsear*/
+        void lineaRecibida( const QByteArray &linea );   /*una línea completa (json) lista para parsear*/
         //void datoRecibido();
         void conectado();
         void desconectado();
-        void errorSocket(const QString &mensaje);
+        void errorSocket( const QString &mensaje );
 
 
     public slots:

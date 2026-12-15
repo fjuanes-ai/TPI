@@ -140,6 +140,7 @@ Us_HC_SR04::Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 			__CTimerFeatures( inputCTimerObject ) {
 
 	risingEdge = false;
+	fallingEdge = false;
 	registeredPulses = 0;
 
 //	waitingSetup = true;
@@ -290,7 +291,7 @@ void Us_HC_SR04::Config_ECHO( uint8_t portEcho, uint8_t pinEcho ) {
 	// ## IOCON: Para reducir ruido ##
 	// # Resistencia a Pulldown #
 //	IOCON_Config_PIO( portEcho, pinEcho, 0xFFFFFFFF, false );
-//	IOCON_Config_PIO( portEcho, pinEcho, __IOCON_MODE_PULL_DOWN_MASK, true );
+	IOCON_Config_PIO( portEcho, pinEcho, __IOCON_MODE_PULL_DOWN_MASK, true );
 }
 
 
@@ -322,14 +323,11 @@ void Us_HC_SR04::CAP_Save_Rising_Edge_Value() {
 void Us_HC_SR04::CAP_Save_Falling_Edge_Value() {
 	__finalCAPvalue = __CTimerFeatures->CTimer::GetCAPxValue( __CAPchannelECHO_fallingEdge );
 
-	// Por la interrupción, ya registró un flanco ascendente.
-//	fallingEdge = true;
+	fallingEdge = true;
 
 	if ( risingEdge ) {
 		++registeredPulses;
 	}
-
-	risingEdge = false;
 }
 
 
@@ -346,10 +344,14 @@ void Us_HC_SR04::CAP_Save_Falling_Edge_Value() {
  * 	Si es una "copia" del sensor, el valor N/O puede ser mayor (60 ms).
  */
 void Us_HC_SR04::Measure_Time() {
-	__measuredTime_microSec = (__finalCAPvalue > __initialCAPvalue) ? (__finalCAPvalue - __initialCAPvalue) : 0;
+	if ( risingEdge && fallingEdge && (__finalCAPvalue > __initialCAPvalue) ) {
+		__measuredTime_microSec = __finalCAPvalue - __initialCAPvalue;
+	} else {
+		__measuredTime_microSec = 0;
+	}
 
 	__initialCAPvalue = __finalCAPvalue = 0;
-	registeredPulses = 0;
+	risingEdge = fallingEdge = false;
 }
 
 
@@ -381,6 +383,8 @@ void Us_HC_SR04::Save_Distance_millimeters_from_Time_microSec() {
 
 	if ( __measuredTime_microSec >= (uint32_t) Us_HC_SR04::TIME_NO_OBSTACLE )
 		__distance_millimeters = Us_HC_SR04::DISTANCE_NO_OBSTACLE;
+
+	registeredPulses = 0;
 }
 
 

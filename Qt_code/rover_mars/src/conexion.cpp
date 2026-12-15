@@ -1,6 +1,7 @@
 #include "conexion.h"
+#include "sensores.h"
 
-#define TRAMA_TAMANIO       3
+//#define TAM_TRAMA_COMANDO       3
 #define SOCKET_TIMEOUT_MS   5000
 
 
@@ -63,12 +64,12 @@ void conexion::onReadyRead()
     *m_buffer += m_socket->readAll();
     int idx;
 
-    while ( (idx = m_buffer->indexOf('\n')) != -1 ) {
+    while ( (idx = m_buffer->indexOf(JSON_END)) != -1 ) {
         QByteArray linea = m_buffer->left(idx).trimmed();
         m_buffer->remove(0, idx + 1);
 
         if (!linea.isEmpty())
-            emit lineaRecibida(linea);
+            emit lineaRecibida((const QByteArray &) linea);
     }
 
     // m_buffer->clear();
@@ -103,16 +104,16 @@ void conexion::onErrorOccurred(QAbstractSocket::SocketError socketError)
  * ' ': Frenado (espacio).
  */
 void conexion::enviarComando( comandos_t comando ) {
-    char trama[TRAMA_TAMANIO];
+    char trama[TAM_TRAMA_COMANDO];
 
 
     if ( m_socket->state() == QAbstractSocket::ConnectedState ) {
 
-        ArmarTrama( trama, TRAMA_TAMANIO, trama_t::INICIO_TRAMA, trama_t::FIN_TRAMA );
+        ArmarTrama( trama, TAM_TRAMA_COMANDO, trama_t::INICIO_TRAMA, trama_t::FIN_TRAMA );
 
         trama[1] = (char) comando;
 
-        m_socket->write( trama, TRAMA_TAMANIO );
+        m_socket->write( trama, TAM_TRAMA_COMANDO );
     }
 }
 

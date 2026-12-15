@@ -29,7 +29,7 @@
 //	#define		__MY_FLOAT_NEG_INFINITY		0xFF800000
 //	#define		__MY_DOUBLE_POS_INFINITY	0x7FF0000000000000
 //	#define		__MY_DOUBLE_NEG_INFINITY	0xFFF0000000000000
-	#define 	__TX_BYTES_SIZE 			4
+//	#define 	__TX_BYTES_SIZE 			4
 
 
     /* ###########################################
@@ -58,7 +58,7 @@
 			} HC_SR04_TimeValues_microSeconds_t;
 
 			typedef enum HC_SR04_DistanceValues_millimeters_e {
-				DISTANCE_MIN		 	=	20,
+				DISTANCE_MIN		 	=	0,
 				DISTANCE_MAX		 	=	4000,
 				DISTANCE_NO_OBSTACLE  	=  	((uint16_t)~0),
 				DISTANCE_OUT_OF_RANGE 	=  	((uint16_t)~0)
@@ -79,7 +79,7 @@
 		private:
 //			bool			waitingSetup;
 			bool 			risingEdge;
-//			bool 			fallingEdge;
+			bool 			fallingEdge;
 			uint32_t		registeredPulses;
 
 			__IO uint16_t	__measuredTime_microSec;

@@ -183,18 +183,18 @@ void Serial_Transmitir() {
 	// ### Obtención de valores ###
 
 	// ## Ultrasonido ##
-	distancia = sensor_hc_sr04.GetDistance_mm();
+//	distancia = sensor_hc_sr04.GetDistance_mm();
 	// >>> DEBUG <<<
-//	distancia = 314;
+	distancia = 314;
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
 		trama[ultrasonidoTramaPos + i] = ((int8_t *) &distancia)[i];
 	}
 
 	// ## Acelerómetro ##
-	imu.update( 0.010f );
-	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
+//	imu.update( 0.010f );
+//	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
 	// >>> DEBUG <<<
-//	aceleracion = Mpu6000::Vec3{ 1.3, 2.0, 9.81 };
+	aceleracion = Mpu6000::Vec3{ 0.0, -2.0, 9.81 };
 	// X-Y-Z
 	for ( uint8_t i = 0; i < sizeof(aceleracion.x); ++i ) {
 		trama[acelerometroXTramaPos + i] = ((int8_t *) &(aceleracion.x))[i];

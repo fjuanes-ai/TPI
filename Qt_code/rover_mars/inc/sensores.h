@@ -5,10 +5,11 @@
 #include <cstdint>
 
 
-#define ULTRASONIDO_JSON_STRING "ultrasonido"
-#define ACELERACION_X_JSON_STRING "acel_x"
-#define ACELERACION_Y_JSON_STRING "acel_y"
-#define ACELERACION_Z_JSON_STRING "acel_z"
+#define ULTRASONIDO_JSON_STRING     "ultrasonido"
+#define ACELERACION_X_JSON_STRING   "acel_x"
+#define ACELERACION_Y_JSON_STRING   "acel_y"
+#define ACELERACION_Z_JSON_STRING   "acel_z"
+#define JSON_END                    ((char) '\n')
 
 class sensores
 {
