@@ -158,7 +158,7 @@ void ProcesarDatos( uint8_t *inputBuffer, const int8_t bufferSize ) {
 
 /* Tipo de trama:
  * [u=1234,ax=45.6,ay=78.9,az=12.3]
- * Los datos vienen en binario y van del LSB como primero, terminando en el MSB (BIG ENDIAN).
+ * Los datos vienen en binario y van del LSB como primero, terminando en el MSB (LITTLE ENDIAN).
  * Llega la trama a esta función sin los [].
  */
 void procesarTrama( uint8_t *inputBuffer, const int8_t bufferSize, uint16_t *outUltrasonido, float *outAcelerometroX, float *outAcelerometroY, float *outAcelerometroZ ) {
@@ -281,14 +281,13 @@ void TransmitirInstrucciones( uint8_t *inputBuffer, const int8_t bufferSize ) {
     bool    instruccionESP = false;
     uint8_t txSize = 0;
     uint8_t index;
+    uint32_t bytesTx;
     
 
     if ( !inputBuffer || bufferSize <= 0 )
         return;
 
     inputBuffer[bufferSize] = '\0';
-
-    //Serial.printf( ">>> TransmitirInstrucciones( inputBuffer = %p, bufferSize = %d )\n", inputBuffer, bufferSize );
 
     for ( index = 0; index < bufferSize; ++index ) {
         switch ( inputBuffer[index] ) {
@@ -305,17 +304,15 @@ void TransmitirInstrucciones( uint8_t *inputBuffer, const int8_t bufferSize ) {
                 break;
 
             default:
-                //LPCSerial.write( inputBuffer[index] );
                 ++txSize;
                 break;
         }
     }
 
     if ( instruccionESP == false ) {
-        LPCSerial.write( inputBuffer, txSize );
+        bytesTx = LPCSerial.write( inputBuffer, txSize );
 
-        Serial.print( "[Comandos al LPC] " );
-        //Serial.println( (char)inputBuffer );
+        Serial.printf( "[Comandos al LPC (Bytes Escritos = %d) ]   ", bytesTx );
     } else {
         Serial.print( "[Comandos al ESP] " );
     }
@@ -336,17 +333,8 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
     bool            ret = false;
 
 
-    //Serial.printf( ">>> MdE_TramaRx( inputBuffer = %p, bufferSize = %d, tramaSize = %d, callback = %p )\n", inputBuffer, bufferSize, tramaSize, callback );
-
     if ( !callback || !inputBuffer || bufferSize <= 0 ) 
         return false;
-
-    // ### Versión DINÁMICO ###
-    /*if ( !outputBuffer ) {
-        outputBuffer = (uint8_t *) calloc( bufferSize, sizeof(uint8_t) );
-        if ( !outputBuffer ) 
-            return false;
-    }*/
 
     for ( uint16_t index = 0; index < bufferSize; ++index ) {
 
@@ -374,6 +362,19 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 
 
 			case Estados_Serial_t::ESPERANDO_FIN_DE_TRAMA:
+
+                // Protección
+                if ( endIndex >= UART_RX_SIZE ) {
+
+                    Serial.printf( ">>> ERROR <<< Superó el tamaño del buffer sin detectar trama. Reiniciando buffer. \n" );
+
+                    endIndex = 0;
+                    ret = false;    
+                    partialRead = false;
+
+                    estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
+                    break;
+                }
 
                 if ( endIndex + 2 > tramaSize ) {   // Se suma 2 porque "endIndex" no cuenta los caracteres de trama.
                     // < ERROR > Superó tamaño de trama.
@@ -405,17 +406,19 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
 
                         break;
                     } else {
-						// Llegó al tamaño indicado, pero no llegó fin de trama. 
+						// Llegó al tamaño indicado, pero no llegó el caracter de fin de trama. 
 						// LECTURA PARCIAL.
                         Serial.printf( "> Lectura parcial, endIndex = %d\n", endIndex );
 						
                         // Conserva el índice.
-						//endIndex = 0;
+						//endIndex = endIndex;
 						ret = false;
                         partialRead = true;     // Para continuar la lectura en el siguiente llamado.
 						estado_Serial = Estados_Serial_t::ESPERANDO_FIN_DE_TRAMA;
                         // Sigue en el mismo estado.
 					}
+                    
+                    break;
                 } else if ( endIndex + 2 < tramaSize ) { 
                     // Sigue registrando Bytes.
 
@@ -424,19 +427,6 @@ bool MdE_TramaRx( uint8_t *inputBuffer, const int8_t bufferSize, const uint8_t t
                     partialRead = true;         // Para no liberar memoria.
 
 					break;
-                }
-
-                // Protección
-                if ( endIndex >= UART_RX_SIZE ) {
-
-                    Serial.printf( ">>> ERROR <<< Superó el tamaño del buffer sin detectar trama. Reiniciando buffer. \n" );
-
-                    endIndex = 0;
-                    ret = false;    
-                    partialRead = false;
-
-                    estado_Serial = Estados_Serial_t::ESPERANDO_INICIO_DE_TRAMA;
-                    break;
                 }
         }
     }

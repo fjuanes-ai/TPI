@@ -25,22 +25,18 @@
 
 // ## Rx ##
 // x10^(-1) s
-#define SERIAL_TIMEOUT		10
 #define SERIAL_RX_DELAY		10
+#define SERIAL_TIMEOUT		10
+#define TIMEOUT_MOTORES		10
 
 
 // ### Máquinas de Estados ###
-// ## Serial Tx ##
-#define	MDE_SERIALTX_ESTADOS	(1)
-typedef enum Estados_SerialTx_e {
-	ESPERANDO_DELAY
-} Estados_SerialTx_t;
 
 // ## Serial Rx ##
-#define	MDE_SERIALRX_ESTADOS	(2)
 typedef enum Estados_SerialRx_e {
 	ESPERANDO_INICIO_DE_TRAMA,
-	ESPERANDO_FIN_DE_TRAMA
+	ESPERANDO_FIN_DE_TRAMA,
+	MDE_SERIALRX_ESTADOS = 2
 } Estados_SerialRx_t;
 
 
@@ -50,8 +46,7 @@ typedef enum Estados_SerialRx_e {
 bool		__isSerialTimeout = false;
 bool 		__serial_errorFlag = false;
 uint32_t 	indexBufferRx = 0;
-//uint8_t 	RxBuff[__UART0_MAX_RX];
-//uint8_t 	TxBuff[__UART0_MAX_TX];
+uint8_t 	bufferRx[__UART1_MAX_RX];
 
 
 /* ###########################################
@@ -75,9 +70,6 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  * ########################################### */
 
 // ### Máquinas de Estados (por switch case) ###
-
-// ## Serial Tx ##
-Estados_SerialTx_t estado_SerialTx = Estados_SerialTx_t::ESPERANDO_DELAY;
 
 // ## Serial Rx ##
 Estados_SerialRx_t estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
@@ -139,7 +131,7 @@ void ArmarTrama( int8_t **inputTrama, uint32_t txSize,
  * [u=123,ax=45.6,ay=78.9,az=12.3]
  * Donde el primer valor es distancia del sensor ultrasónico,
  * y los siguientes 3 son aceleración en X-Y-Z.
- * Se transmiten datos binarios y van del LSB como primero, terminando en el MSB (BIG ENDIAN).
+ * Se transmiten datos binarios y van del LSB como primero, terminando en el MSB (LITTLE ENDIAN).
  */
 void Serial_Transmitir() {
 	uint16_t 		distancia;	// Rango: 2 mm ~ 4000 mm. [4 dígitos]
@@ -183,9 +175,9 @@ void Serial_Transmitir() {
 	// ### Obtención de valores ###
 
 	// ## Ultrasonido ##
-//	distancia = sensor_hc_sr04.GetDistance_mm();
+	distancia = sensor_hc_sr04.GetDistance_mm();
 	// >>> DEBUG <<<
-	distancia = 314;
+//	distancia = 314;
 	for ( uint8_t i = 0; i < sizeof(distancia); ++i ) {
 		trama[ultrasonidoTramaPos + i] = ((int8_t *) &distancia)[i];
 	}
@@ -224,49 +216,47 @@ void Serial_Transmitir() {
  */
 void Serial_Desentramar() {
 	int8_t 		tmpDatoInput_Rx = 0;
-	uint32_t 	nByteRx = 0;
+	static uint32_t 	nByteRx = 0; 	// Para tramas parciales.
+	uint32_t	nread;
 	uint8_t 	datosRx[__UART1_MAX_RX];
-	uint8_t 	buffer[__UART1_MAX_RX];
-	uint8_t		temp;
+	bool		partialRead = false;
+//	uint8_t		temp;
 
 
-	for ( uint8_t index = 0; index < __UART1_MAX_RX; ++index ) {
-		datosRx[index] = 0;
-		buffer[index] = 0;
+	// Limpieza del buffer global en caso de error o de lectura completa.
+	if ( !partialRead || __serial_errorFlag ) {
+		for ( uint8_t index = 0; index < __UART1_MAX_RX; ++index ) {
+			datosRx[index] = 0;
+			bufferRx[index] = 0;
+		}
 	}
-
-//	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT );
-	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT, Timer::bases_t::DEC, Handler_SerialTimeout );
-//	__Serial_Timeout_expired = false;
 
 	// Recibe y guarda los datos de la Uart (Rx).
-	temp = serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
+	nread = serialCOMS_LPC_ESP.Receive( datosRx, __UART1_MAX_RX );
 
-	if ( temp ) {
-		serialDEBUG.Transmit( "\n>>> DEBUG <<<\n" );
-		serialDEBUG.Transmit( "<< Comandos entrantes:   " );
-		serialDEBUG.Transmit( datosRx, __UART1_MAX_RX );
-	}
+	timer_SerialTimeout.TimerStart( SERIAL_TIMEOUT, Timer::bases_t::DEC, Handler_SerialTimeout );
 
-	for ( uint8_t i = 0; i < __UART1_MAX_RX; ++i ) {
+	for ( uint8_t i = 0; i < nread; ++i ) {
 
 		// ## Timeout ##
-//		timer_SerialTimeout.TmrEvent();
 		if ( __isSerialTimeout ) {
 			estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
 			__serial_errorFlag = true;
 			__isSerialTimeout = false;
+			nByteRx = 0;
 			break;
 		}
-
 
 		tmpDatoInput_Rx = datosRx[i];
 
 		switch ( estado_SerialRx ) {
 
+			default:
 			case Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA:
 
 				if ( tmpDatoInput_Rx == trama_sensores_t::INICIO_DE_TRAMA ) {
+					nByteRx = 0;
+					partialRead = true;
 					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_FIN_DE_TRAMA;
 				}
 
@@ -275,26 +265,54 @@ void Serial_Desentramar() {
 
 			case Estados_SerialRx_t::ESPERANDO_FIN_DE_TRAMA:
 
-				if ( tmpDatoInput_Rx != trama_sensores_t::FIN_DE_TRAMA ) {
-					buffer[nByteRx] = tmpDatoInput_Rx;
+                // Protección
+                if ( nByteRx >= __UART1_MAX_RX ) {
+
+                	nByteRx = 0;
+                	__serial_errorFlag = true;
+                    partialRead = false;
+
+                    estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
+                    break;
+                }
+
+				if ( nByteRx + 2 > TAM_TRAMA_COMANDO ) {
+					// < ERROR > Superó tamaño de trama.
+					// Para no descartar lectura parcial (sabiendo que bufferSize puede ser mayor a tramaSize),
+					// se vuelve al inicio de la máquina.
+
+					nByteRx = 0;
+                    partialRead = false;    // Se reinicia la lectura.
+                    __serial_errorFlag = true;
+
+					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
+					break;
+				} else if ( nByteRx + 2 == TAM_TRAMA_COMANDO ) {
+					if ( tmpDatoInput_Rx == trama_sensores_t::FIN_DE_TRAMA ) {
+						// Llegó al caracter de fin de trama en el tamaño correcto.
+						procesarTrama( bufferRx, nByteRx );
+						nByteRx = 0;
+						__serial_errorFlag = false;
+	                    partialRead = false;    // Se reinicia la lectura.
+
+						estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
+					} else {
+						// Llegó al tamaño indicado, pero no llegó el caracter de fin de trama.
+						// LECTURA PARCIAL.
+
+                        // Conserva el índice.
+						//nByteRx = nByteRx;
+                        partialRead = true;     // Para continuar la lectura en el siguiente llamado.
+
+                        estado_SerialRx = Estados_SerialRx_t::ESPERANDO_FIN_DE_TRAMA; 	// Sigue en el mismo estado.
+					}
+
+					break;
+				} else if ( tmpDatoInput_Rx != trama_sensores_t::FIN_DE_TRAMA ) {
+
+					bufferRx[nByteRx] = tmpDatoInput_Rx;
 					++nByteRx;
-					break;
-				}
-
-				if ( nByteRx >= TAM_TRAMA_COMANDO ) {
-					nByteRx = 0;
-					__serial_errorFlag = true;
-
-					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
-					break;
-				}
-
-				if ( tmpDatoInput_Rx == trama_sensores_t::FIN_DE_TRAMA ) {
-					procesarTrama( buffer, nByteRx );
-					nByteRx = 0;
-					__serial_errorFlag = false;
-
-					estado_SerialRx = Estados_SerialRx_t::ESPERANDO_INICIO_DE_TRAMA;
+                    partialRead = true;     // Para continuar la lectura en el siguiente llamado.
 					break;
 				}
 
@@ -302,7 +320,9 @@ void Serial_Desentramar() {
 		}
 	}
 
-//	timer_RxDelay.TimerStart( 5, Serial_Desentramar, Timer::bases_t::DEC );
+
+	__isSerialTimeout = false;
+	timer_SerialTimeout.TimerStop();
 	timer_RxDelay.TimerStart( SERIAL_RX_DELAY, Timer::bases_t::DEC, Serial_Desentramar );
 }
 
@@ -334,53 +354,65 @@ void procesarTrama( uint8_t *inputBuffer, uint8_t bufferSize ) {
 			case comandos_t::COMANDO_AVANZAR:
 //				serialDEBUG.Transmit( "\n( MOTORES: avance )\n" );
 				
+//				lpcLEDs[0]->SetPin();
+
 				motorPrincipal_avance.SetPin();
 				motorPrincipal_retroceso.ClrPin();
 				motorPrincipal.start();
 
-				timer_MotorPrincipal.TimerStart( SERIAL_TIMEOUT );
+				timer_MotorPrincipal.TimerStart( TIMEOUT_MOTORES );
 				break;
 
 			case comandos_t::COMANDO_IZQUIERDA:
 //				serialDEBUG.Transmit( "\n( MOTORES: izquierda )\n" );
 				
+//				lpcLEDs[1]->SetPin();
+
 				motorViraje_derecha.ClrPin();
 				motorViraje_izquierda.SetPin();
 
-				timer_MotorViraje.TimerStart( SERIAL_TIMEOUT );
+				timer_MotorViraje.TimerStart( TIMEOUT_MOTORES );
 				break;
 
 			case comandos_t::COMANDO_RETROCEDER:
 //				serialDEBUG.Transmit( "\n( MOTORES: retroceso )\n" );
 				
+//				lpcLEDs[2]->SetPin();
+
 				motorPrincipal_avance.ClrPin();
 				motorPrincipal_retroceso.SetPin();
 				motorPrincipal.start();
 
-				timer_MotorPrincipal.TimerStart( SERIAL_TIMEOUT );
+				timer_MotorPrincipal.TimerStart( TIMEOUT_MOTORES );
 				break;
 
 			case comandos_t::COMANDO_DERECHA:
 //				serialDEBUG.Transmit( "\n( MOTORES: derecha )\n" );
 				
+//				lpcLEDs[3]->SetPin();
+
 				motorViraje_izquierda.ClrPin();
 				motorViraje_derecha.SetPin();
 
-				timer_MotorViraje.TimerStart( SERIAL_TIMEOUT );
+				timer_MotorViraje.TimerStart( TIMEOUT_MOTORES );
 				break;
 
 			default:
 			case comandos_t::COMANDO_FRENAR:
 //				serialDEBUG.Transmit( "\n( MOTORES: #frenado# )\n" );
-				
-				motorPrincipal.stop();
-				motorPrincipal_avance.ClrPin();
-				motorPrincipal_retroceso.ClrPin();
-				motorViraje_derecha.ClrPin();
-				motorViraje_izquierda.ClrPin();
+//				lpcLEDs[4]->SetPin();
+//				Handler_TimerMotorPrincipal();
+//				Handler_TimerMotorViraje();
 
-				timer_MotorPrincipal.TimerStop();
-				timer_MotorViraje.TimerStop();
+				motorPrincipal_avance.SetPin();
+				motorPrincipal_retroceso.SetPin();
+				motorPrincipal.start();
+				motorViraje_derecha.SetPin();
+				motorViraje_izquierda.SetPin();
+
+				timer_MotorPrincipal.TimerStart( TIMEOUT_MOTORES );
+				timer_MotorViraje.TimerStart( TIMEOUT_MOTORES );
+
 				break;
 		}
 	}
@@ -445,6 +477,7 @@ void Handler_SerialTimeout() {
  */
 void Handler_TimerMotorPrincipal() {
 //	serialDEBUG.Transmit( "\n( Handler Motores: frenado de motor principal/de tracción )\n" );
+//	lpcLEDs[LED_R]->ClrPin();
 
 	motorPrincipal.stop();
 	motorPrincipal_avance.ClrPin();
@@ -466,6 +499,7 @@ void Handler_TimerMotorPrincipal() {
  */
 void Handler_TimerMotorViraje() {
 //	serialDEBUG.Transmit( "\n( Handler Motores: frenado de motor de viraje )\n" );
+//	lpcLEDs[LED_B]->ClrPin();
 	
 	motorViraje_derecha.ClrPin();
 	motorViraje_izquierda.ClrPin();

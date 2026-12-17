@@ -35,6 +35,7 @@ class MainWindow : public QMainWindow
         void alFallarLaConexion(const QString &mensaje);
         void alRecibirImagen(const QImage &imagen);
         void plotData();
+        void debugUART();
 
     private:
         void SetupCamera();
@@ -45,6 +46,7 @@ class MainWindow : public QMainWindow
 
         Ui::MainWindow  *ui;
 
+        QTimer          timer_debug;
         QTimer          timer_plot;
         QElapsedTimer   timer_elapsed_conection;
 

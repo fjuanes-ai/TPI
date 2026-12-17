@@ -74,6 +74,19 @@ class Uart : public ComunicacionAsincronica
 		uint8_t 	*m_bufferTX;
 		uint32_t	m_inxTxIn , m_inxTxOut , m_maxTx;
 		bool m_flagTx;
+		typedef enum {
+			TXIDLE = 0x1 << 3,
+			CTS = 0x1 << 4,
+			DELTACTS = 0x1 << 5,
+			TXDISSTAT = 0x1 << 6,
+			OVERRUNINT = 0x1 << 8,
+			DELTARXBRK = 0x1 << 11,
+			START = 0x1 << 12,
+			FRAMEERRINT = 0x1 << 13,
+			PARITYERRINT = 0x1 << 14,
+			RXNOISEINT = 0x1 << 15,
+			ABERR = 0x1 << 16
+		} STAT_FLAGS_t;
 	public:
 		typedef enum  { NoParidad , par = 2, impar} paridad_t;
 		typedef enum  { siete_bits , ocho_bits } bits_de_datos;

@@ -125,6 +125,9 @@ void MainWindow::SetupGraphics() {
 
     connect( &timer_plot, &QTimer::timeout,
              this, &MainWindow::plotData );
+
+    connect( &timer_debug, &QTimer::timeout,
+            this, &MainWindow::debugUART );
 }
 
 void MainWindow::alHacerClickConectar()
@@ -133,6 +136,7 @@ void MainWindow::alHacerClickConectar()
     {
         m_conexion->desconectar();
         m_camara->detener();
+        timer_debug.start(100);
     }
     else
     {
@@ -140,8 +144,9 @@ void MainWindow::alHacerClickConectar()
         m_conexion->conectar( ESP_IP, puerto_esp_webserver_t::ESP_PORT );
         m_camara->iniciar();
 
-        timer_elapsed_conection.restart();
         timer_plot.stop();
+        timer_debug.stop();
+        timer_elapsed_conection.restart();
         lastPointKey = 0;
 
         ui->widgetGrafico_Acelerometro_X->graph( 0 )->rescaleValueAxis();
@@ -164,6 +169,11 @@ void MainWindow::alRecibirDatos( const QByteArray &linea ) {
     if ( m_sensores.parsear(linea) ) {
         plotData();
     }
+}
+
+
+void MainWindow::debugUART() {
+    // m_conexion->enviarComando( comandos_t::COMANDO_AVANZAR );
 }
 
 

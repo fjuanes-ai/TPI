@@ -96,8 +96,8 @@
 			// ## CAP = ECHO ##
 			uint8_t			__CAPchannelECHO_risingEdge;
 			uint8_t			__CAPchannelECHO_fallingEdge;
-			__IO uint32_t	__initialCAPvalue;
-			__IO uint32_t	__finalCAPvalue;
+			__IO uint16_t	__initialCAPvalue;
+			__IO uint16_t	__finalCAPvalue;
 
 			CTimer		   *__CTimerFeatures;
 
@@ -124,11 +124,6 @@
 			// ## Configuración TRIG/ECHO ##
 			void		Config_TRIG( uint8_t portTrig, uint8_t pinTrig );
 			void		Config_ECHO( uint8_t portEcho, uint8_t pinEcho );
-
-			// ## Envío de datos por UART ##
-			void 		ArmadoDeTrama( const char inputTrama[] );
-			void 		GuardarDatosSerial();
-			void		EnvioDeDatos_UART();
 
 			// ## DEBUG ##
 			void  		Debug_HC_SR04();

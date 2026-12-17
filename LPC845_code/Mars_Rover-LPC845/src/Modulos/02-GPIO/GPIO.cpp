@@ -29,8 +29,8 @@ const uint8_t IOCON_INDEX_PIO1[] = { 36,37,3,41,42,43,46,49,31,32,55,54,33,34,39
 /***********************************************************************************************************************************
  *** IMPLEMENTACION DE LOS METODODS DE LA CLASE
  **********************************************************************************************************************************/
-GPIO::GPIO ( uint8_t port , uint8_t bit , uint8_t mode , uint8_t direction , uint8_t activity) :
-m_port ( port) , m_bit ( bit ) , m_modo ( mode ) , m_direccion ( direction ) , m_actividad ( activity )
+GPIO::GPIO ( port_t port , uint8_t bit , uint8_t mode , activity_t activity , direction_t direction ) :
+m_port ( port) , m_bit ( bit ) , m_modo ( mode ) , m_actividad ( activity ) , m_direccion ( direction )
 {
 	m_error = OK;
 
@@ -41,22 +41,24 @@ m_port ( port) , m_bit ( bit ) , m_modo ( mode ) , m_direccion ( direction ) , m
 	if ( m_port == PORT1 && m_bit > B_PORT1 )
 		m_error = ERROR;
 
-	if ( m_error == OK)
-	{
+	if ( m_error == OK ) {
 
-		SYSCON->SYSAHBCLKCTRL0 |= (1 << 7);								// 7 = SWM
+		SwitchMatrix_EnableDisable( true );								// 7 = SWM
 		SYSCON->SYSAHBCLKCTRL0 |= (1 << 6) | (1 << 20) | (1 << 18);		// 6 = GPIO0	20 = GPIO1	18 = IOCON
 
-		if ( m_direccion == GPIO::OUTPUT )
-		{
-			SetPinModeOut ( );
-			SetDirOutputs ( );
+		switch ( m_direccion ) {
+			case OUTPUT:
+				SetPinModeOut();
+				SetDirOutputs();
+				break;
+
+			case INPUT:
+				SetDirInputs();
+				SetPinModeIn();
+				break;
 		}
-		else
-		{
-			SetDirInputs ( );
-			SetPinModeIn();
-		}
+
+		SwitchMatrix_EnableDisable( false );							// 7 = SW
 	}
 
 }
@@ -135,24 +137,31 @@ uint8_t GPIO::GetPin ( void ) const
 	return m_error;
 }
 
-uint8_t GPIO::SetPinModeOut( void )
-{
-	return 1;
+uint8_t GPIO::SetPinModeOut( void ) {
+	uint8_t Indice_PortPin;
+
+	if ( m_error == OK ) {
+
+		Indice_PortPin = ( m_port == PORT0 ) ? IOCON_INDEX_PIO0[m_bit] : IOCON_INDEX_PIO1[m_bit];
+
+		// Limpieza de modos en IOCON.
+		IOCON->PIO[ Indice_PortPin ] = 0x0;
+	}
+
+	return m_error;
 }
 
-uint8_t GPIO::SetPinModeIn ( void )
-{
-	uint8_t Indice_PortPin ;
+uint8_t GPIO::SetPinModeIn ( void ) {
+	uint8_t Indice_PortPin;
 
-	if ( m_error == OK )
-	{
-		Indice_PortPin = IOCON_INDEX_PIO0[m_bit];
-		if ( m_port )
-			Indice_PortPin = IOCON_INDEX_PIO1[m_bit];
+	if ( m_error == OK ) {
+
+		Indice_PortPin = ( m_port == PORT0 ) ? IOCON_INDEX_PIO0[m_bit] : IOCON_INDEX_PIO1[m_bit];
 
 		IOCON->PIO[ Indice_PortPin ] = ~0x18;
-		IOCON->PIO[ Indice_PortPin ] = m_modo << 3;
+		IOCON->PIO[ Indice_PortPin ] = (uint32_t)m_modo << 3;
 	}
+
 	return m_error;
 }
 

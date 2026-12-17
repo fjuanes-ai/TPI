@@ -68,12 +68,25 @@ Uart::Uart(
 	m_usart = USARTS[usart];			// USART seleccionada
 
 	m_bufferRX = new uint8_t[ maxRx ];	// buffer de Rx
+	if ( !m_bufferRX || maxRx == 0 ) {
+		return;
+	}
 	m_inxRxIn = m_inxRxOut = 0;			// indices del bufer e Rx
 	m_maxRx = maxRx;					// tamaño del buffer de Rx
+	for ( uint8_t i = 0; i < maxRx; ++i ) {
+		m_bufferRX[i] = 0;
+	}
 
 	m_bufferTX = new uint8_t[ maxTx ];	// buffer de Tx
+	if ( !m_bufferTX || maxTx == 0 ) {
+		return;
+	}
 	m_inxTxIn = m_inxTxOut = 0;			// indices del bufer e Tx
 	m_maxTx = maxTx;					// tamaño del buffer de Tx
+
+	for ( uint8_t j = 0; j < maxTx; ++j ) {
+		m_bufferTX[j] = 0;
+	}
 
 	m_flagTx = false ;					// flag de fin de Tx
 
@@ -98,8 +111,12 @@ Uart::Uart(
 				| ( 0 << 11 )					// 0=ASINCRONICA 1=SINCRONICA
 				| ( 0 << 15 );					// 0=N/LOOP 1=LOOP. Puentea Rx con Tx.
 
+	this->SetupLoop( false );
+
+	// Resistencia a PULL-UP
+	// Se saca porque genera un registro contínuo de 0xFF.
 //	IOCON_Config_PIO( portTx, pinTx, input_mask, enable );
-	IOCON_Config_PIO( portRx, pinRx, __IOCON_MODE_PULL_UP_MASK, true );
+//	IOCON_Config_PIO( portRx, pinRx, __IOCON_MODE_PULL_UP_MASK, true );
 
 	// OSR vale por default 15 = 0x0F
 //	m_usart->OSR = 0x0F;
@@ -212,40 +229,43 @@ uint8_t Uart:: Receive ( void * msg , uint32_t n )
 {
 	uint8_t dato;
 
-	static uint8_t cont = 0;
-	char * p = ( char *) msg;
+//	static uint8_t bytesLeídos = 0;
+	uint8_t bytesLeídos = 0;
+	uint8_t * p = (uint8_t *) msg;
 
-	if ( popRx ( &dato ) )
-	{
-		p[ cont ] = dato ;
-		cont ++;
-		if ( cont >= n )
-		{
-			dato = cont;
-			cont = 0;
-			return dato;
-		}
+	if ( !msg || n == 0 ) {
+		return 0;
 	}
-	return 0;
+
+	while ( (popRx( &dato ) != 0) && (bytesLeídos < n) ) {
+		p[ bytesLeídos ] = dato;
+		++bytesLeídos;
+	}
+
+	return bytesLeídos;
 }
+
+
+// Sobrecarga con strings.
+// Se asume que se transmite el '\0'.
 uint8_t Uart:: Receive ( void * msg )
 {
 	uint8_t dato;
 
-	static uint8_t cont = 0;
+	static uint8_t bytesLeídos = 0;
 	char * p = ( char *) msg;
 
 	if ( popRx ( &dato ) )
 	{
-		p[ cont ] = dato ;
+		p[ bytesLeídos ] = dato ;
 
-		if ( p[ cont] == '\0' )
+		if ( p[ bytesLeídos ] == '\0' )
 		{
-			dato = cont;
-			cont = 0;
+			dato = bytesLeídos;
+			bytesLeídos = 0;
 			return dato;
 		}
-		cont ++;
+		bytesLeídos ++;
 	}
 	return 0;
 }
@@ -265,12 +285,17 @@ void Uart::UART_IRQHandler ( void )
 	uint8_t terminar ;
 	uint8_t dato ;
 	uint32_t stat = m_usart->STAT ;		// Se resetea por HARDWARE, por ende, la lectura es DESTRUCTIVA y requiere de una variable auxiliar.
+	uint32_t errors = (uint32_t)( FRAMEERRINT | PARITYERRINT | RXNOISEINT | ABERR );
 
 	// # RECEPCIÓN (RECEIVE) #
 	if( stat & ( 1 << 0 ) )
 	{
 		dato = ( uint8_t ) m_usart->RXDAT ;
-		pushRx( dato );
+		if ( stat & errors ) {	// Descarte de datos con errores.
+			m_usart->STAT |= errors;	// Limpia las flags escribiendo 1.
+		} else {
+			pushRx( dato );
+		}
 	}
 
 	// # TRANSMISIÓN (TRANSMIT) #
