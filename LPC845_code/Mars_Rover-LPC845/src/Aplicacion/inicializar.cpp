@@ -93,6 +93,8 @@ void Inicializar() {
 
 //	### Hardware ###
 	lpcLED.SetPin();
+	PINENABLE_Config( PE_ACMP_I5, false );
+	PINENABLE_Config( PE_CAPT_X0, false );
 
 //	## UART DEBUG (VCOM) ##
 	serialDEBUG.Transmit( "### Iniciando debug LPC845 ###\n" );

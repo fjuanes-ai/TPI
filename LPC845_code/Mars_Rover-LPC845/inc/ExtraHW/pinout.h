@@ -38,13 +38,10 @@
 	#define	__MOTOR_PRINCIPAL_IN1_PIN	27
 	#define	__MOTOR_PRINCIPAL_IN2_PORT	(GPIO::port_t::PORT0)
 	#define	__MOTOR_PRINCIPAL_IN2_PIN	28
-//	#define	__MOTOR_VIRAJE_PIN_MOVIBLE	PA_SCT_OUT1
-//	#define	__MOTOR_VIRAJE_ENB_PORT		0
-//	#define	__MOTOR_VIRAJE_ENB_PIN		29
 	#define	__MOTOR_VIRAJE_IN1_PORT		(GPIO::port_t::PORT0)
-	#define	__MOTOR_VIRAJE_IN1_PIN		30
+	#define	__MOTOR_VIRAJE_IN1_PIN		13
 	#define	__MOTOR_VIRAJE_IN2_PORT		(GPIO::port_t::PORT0)
-	#define	__MOTOR_VIRAJE_IN2_PIN		31
+	#define	__MOTOR_VIRAJE_IN2_PIN		14
 	#define	__SCTIMER_OUTPUT_FREQ		100					// Hz
 
 	// >> UART: comunicación asíncrona

@@ -43,7 +43,7 @@ m_port ( port) , m_bit ( bit ) , m_modo ( mode ) , m_actividad ( activity ) , m_
 
 	if ( m_error == OK ) {
 
-		SwitchMatrix_EnableDisable( true );								// 7 = SWM
+		SwitchMatrix_EnableDisable( true );
 		SYSCON->SYSAHBCLKCTRL0 |= (1 << 6) | (1 << 20) | (1 << 18);		// 6 = GPIO0	20 = GPIO1	18 = IOCON
 
 		switch ( m_direccion ) {
@@ -58,7 +58,7 @@ m_port ( port) , m_bit ( bit ) , m_modo ( mode ) , m_actividad ( activity ) , m_
 				break;
 		}
 
-		SwitchMatrix_EnableDisable( false );							// 7 = SW
+		SwitchMatrix_EnableDisable( false );
 	}
 
 }
