@@ -42,18 +42,17 @@
 /* ###########################################
  * ### VARIABLES GLOBALES PÚBLICAS ###
  * ########################################### */
-extern Uart serialCOMS_LPC_ESP;
+//
 
 
 /* ###########################################
  * ### MACROS & TIPOS DE DATOS PRIVADOS ###
  * ########################################### */
 #define		__PWM_MAT_CHANNEL_DEFAULT	3
-#define 	__PWM_PERIOD_DEFAULT		100e3				// us = 10^(-6) s.
-#define 	__PWM_DUTY_CYCLE_DEFAULT	10					// us = 10^(-6) s.
-//#define		__MAX_TICKS_UPDATE			2500				// ms = 10^(-3) s.
+#define 	__PWM_PERIOD_DEFAULT		100000				// us = 10^(-6) s.
+#define 	__PWM_DUTY_CYCLE_DEFAULT	50					// us = 10^(-6) s.
+//#define		__MAX_TICKS_UPDATE			2500			// ms = 10^(-3) s.
 #define		__MAX_TICKS_UPDATE			80					// ms = 10^(-3) s.
-#define		__MSG_SIZE_IN_BYTES			4
 
 
 /* ###########################################
@@ -132,7 +131,7 @@ Us_HC_SR04::Us_HC_SR04( uint8_t portTrig, uint8_t pinTrig,
 						uint8_t portEcho, uint8_t pinEcho,
 						CTimer *inputCTimerObject ) :
 			__ticksUpdateCount( __MAX_TICKS_UPDATE ),
-			__MATchannelPWM( __PWM_MAT_CHANNEL_DEFAULT ),
+//			__MATchannelPWM( __PWM_MAT_CHANNEL_DEFAULT ),
 			__PWM_totalPeriod( __PWM_PERIOD_DEFAULT ),
 			__PWM_onPeriod( __PWM_DUTY_CYCLE_DEFAULT ),
 			__initialCAPvalue( 0 ),
@@ -200,9 +199,7 @@ void Us_HC_SR04::Config_TRIG( uint8_t portTrig, uint8_t pinTrig ) {
 	if ( __tempErrorBuffer < 0 ) {
 		return;		// < ERROR >
 	}
-//	__MATchannelPWM = 3;		// Se toma el canal 3 por defecto.
-								// El constructor asigna dicho valor en la lista inicializadora.
-								// No hace falta SWM porque no es de salida.
+	__MATchannelPWM = __tempErrorBuffer;
 
 	// El NO configurado como PWM define Período total.
 	__CTimerFeatures->Set_PWM_MAT_channel( __MATchannelPWM, false );
@@ -219,6 +216,10 @@ void Us_HC_SR04::Config_TRIG( uint8_t portTrig, uint8_t pinTrig ) {
 	__CTimerFeatures->Config_MatchControlRegister( __MATchannelTRIG, CTimer::MCRtriggers_t::INTERRUPT_MCR, true );
 	__CTimerFeatures->Config_MatchControlRegister( __MATchannelTRIG, CTimer::MCRtriggers_t::RESET_MCR, false );
 	__CTimerFeatures->Config_MatchControlRegister( __MATchannelTRIG, CTimer::MCRtriggers_t::STOP_MCR, false );
+
+	// # Resistencia a Pulldown #
+	IOCON_Config_PIO( portTrig, pinTrig, 0xFFFFFFFF, false );
+	IOCON_Config_PIO( portTrig, pinTrig, __IOCON_MODE_PULL_DOWN_MASK, true );
 }
 
 
@@ -290,7 +291,7 @@ void Us_HC_SR04::Config_ECHO( uint8_t portEcho, uint8_t pinEcho ) {
 
 	// ## IOCON: Para reducir ruido ##
 	// # Resistencia a Pulldown #
-//	IOCON_Config_PIO( portEcho, pinEcho, 0xFFFFFFFF, false );
+	IOCON_Config_PIO( portEcho, pinEcho, 0xFFFFFFFF, false );
 	IOCON_Config_PIO( portEcho, pinEcho, __IOCON_MODE_PULL_DOWN_MASK, true );
 }
 
@@ -307,7 +308,8 @@ void Us_HC_SR04::Config_ECHO( uint8_t portEcho, uint8_t pinEcho ) {
 void Us_HC_SR04::CAP_Save_Rising_Edge_Value() {
 	__initialCAPvalue = __CTimerFeatures->CTimer::GetCAPxValue( __CAPchannelECHO_risingEdge );
 
-	risingEdge = true;
+	if ( !fallingEdge )
+		risingEdge = true;
 }
 
 
@@ -373,16 +375,18 @@ void Us_HC_SR04::Measure_Time() {
 void Us_HC_SR04::Save_Distance_millimeters_from_Time_microSec() {
 	this->Measure_Time();
 
-	__distance_millimeters = (__measuredTime_microSec * 343) / 2000;
-
-	if ( __measuredTime_microSec <= (uint32_t) Us_HC_SR04::TIME_MIN )
+	if ( __measuredTime_microSec <= (uint32_t) Us_HC_SR04::TIME_MIN ) {
 		__distance_millimeters = Us_HC_SR04::DISTANCE_MIN;
 
-	if ( (__measuredTime_microSec >= (uint32_t) Us_HC_SR04::TIME_MAX) && (__measuredTime_microSec < (uint32_t) Us_HC_SR04::TIME_NO_OBSTACLE) )
+	} else if ( (__measuredTime_microSec >= (uint32_t) Us_HC_SR04::TIME_MAX) && (__measuredTime_microSec < (uint32_t) Us_HC_SR04::TIME_NO_OBSTACLE) ) {
 		__distance_millimeters = Us_HC_SR04::DISTANCE_MAX;
 
-	if ( __measuredTime_microSec >= (uint32_t) Us_HC_SR04::TIME_NO_OBSTACLE )
-		__distance_millimeters = Us_HC_SR04::DISTANCE_NO_OBSTACLE;
+	} else if ( __measuredTime_microSec >= (uint32_t) Us_HC_SR04::TIME_NO_OBSTACLE ) {
+		__distance_millimeters = __distance_millimeters;
+
+	} else {
+		__distance_millimeters = (__measuredTime_microSec * 343) / 2000;
+	}
 
 	registeredPulses = 0;
 }

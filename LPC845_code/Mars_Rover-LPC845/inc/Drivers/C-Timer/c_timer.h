@@ -28,7 +28,7 @@
      * ### MACROS & TIPOS DE DATOS GLOBALES ###
      * ########################################### */
 
-	#define	CTIMER_DEFAULT_FREQ		1000000		// MHz = 10^6 Hz
+	#define	CTIMER_DEFAULT_FREQ		1000000		// Hz
 	#define	MAT_PERIOD_DEFAULT		10			// us  = 10^(-6) s
 
 

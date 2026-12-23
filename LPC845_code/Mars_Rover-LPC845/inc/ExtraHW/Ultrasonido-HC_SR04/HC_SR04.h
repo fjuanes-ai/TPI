@@ -88,7 +88,7 @@
 
 			// ## MAT = TRIG ##
 			uint8_t			__MATchannelTRIG;
-			const uint8_t	__MATchannelPWM;
+			uint8_t			__MATchannelPWM;
 
 			uint32_t		__PWM_totalPeriod;
 			uint32_t		__PWM_onPeriod;

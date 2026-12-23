@@ -24,9 +24,9 @@
 
 	// >> HC_SR04: Sensor ultrasónico
 	#define __HC_SR04_TRIG_PORT			0
-	#define __HC_SR04_TRIG_PIN			6
+	#define __HC_SR04_TRIG_PIN			20
 	#define __HC_SR04_ECHO_PORT			0
-	#define __HC_SR04_ECHO_PIN			8
+	#define __HC_SR04_ECHO_PIN			21
 	#define	__CTIMER_PRESCALER_FREQ		((uint32_t) 1e6)	// Hz
 
 	// >> Puente H: Motores principal y de viraje
