@@ -83,11 +83,10 @@
 	extern CTimer ctimerObject;
 	extern Uart serialDEBUG;
 	extern Uart serialCOMS_LPC_ESP;
-//	extern I2C i2c;
+	extern I2C i2c;
 	extern SctPwm motorPrincipal;
 	extern GPIO	  motorPrincipal_avance;
 	extern GPIO	  motorPrincipal_retroceso;
-//	extern SctPwm motorViraje;
 	extern GPIO	  motorViraje_izquierda;
 	extern GPIO	  motorViraje_derecha;
 
@@ -101,7 +100,7 @@
 	// ### Hardware ###
 	extern GPIO lpcLED;
 	extern Us_HC_SR04 sensor_hc_sr04;
-//	extern Mpu6000 imu;
+	extern Mpu6000 imu;
 
 
 #endif          /* EXTRAHW_PINOUT_H_ */

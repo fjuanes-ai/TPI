@@ -183,8 +183,8 @@ void Serial_Transmitir() {
 	}
 
 	// ## Acelerómetro ##
-//	imu.update( 0.010f );
-//	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
+	imu.update( 0.010f );
+	aceleracion = imu.acceleration();   // m/s2 (sin gravedad)
 	// >>> DEBUG <<<
 	aceleracion = Mpu6000::Vec3{ 0.0, -2.0, 9.81 };
 	// X-Y-Z
